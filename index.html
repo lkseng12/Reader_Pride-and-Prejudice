@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pride and Prejudice — Interactive Reader (Form 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --burgundy:#7a2e3a; --burgundy-dark:#5a1f29; --rose:#c98a97; --blush:#f6e7ea;
+    --cream:#fbf6ee; --paper:#fffdf9; --gold:#b8893b; --gold-light:#e8cf9a;
+    --ink:#33272a; --sage:#5c7a5c; --shadow:rgba(90,31,41,.14);
+    --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+    --sans:'Nunito Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.65;font-size:17px;
+    background-image:radial-gradient(var(--blush) 1px,transparent 1px);background-size:26px 26px;}
+  h1,h2,h3,h4{font-family:var(--serif);color:var(--burgundy);line-height:1.15;margin:0 0 .4em}
+  h1{font-size:2.6rem;font-weight:600}
+  h2{font-size:2.05rem;font-weight:600;border-bottom:2px solid var(--gold-light);padding-bottom:.15em}
+  h3{font-size:1.45rem;font-weight:600;color:var(--burgundy-dark)}
+  a{color:var(--burgundy)}
+  .zh{display:none;font-family:var(--sans);color:#6a5a5e;font-size:.92em}
+  body.show-zh .zh{display:block}
+  body.show-zh .zh-inline{display:inline}
+  .zh-inline{display:none}
+
+  header.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--burgundy),var(--burgundy-dark));color:var(--cream);box-shadow:0 2px 14px var(--shadow)}
+  .topbar-inner{max-width:1100px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .brand{font-family:var(--serif);font-size:1.35rem;font-weight:600;color:#fff;letter-spacing:.5px;display:flex;align-items:center;gap:.5rem}
+  .topbar .spacer{flex:1}
+  .lang-toggle{background:var(--gold-light);color:var(--burgundy-dark);border:none;border-radius:999px;padding:.35rem .9rem;font-family:var(--sans);font-weight:800;cursor:pointer;font-size:.85rem;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .12s}
+  .lang-toggle:hover{transform:translateY(-1px)}
+  .menu-btn{display:none;background:none;border:1.5px solid var(--gold-light);color:#fff;border-radius:8px;padding:.3rem .6rem;font-size:1.2rem;cursor:pointer}
+
+  nav.mainnav{background:var(--paper);border-bottom:1px solid var(--gold-light);position:sticky;top:0;z-index:40}
+  .nav-inner{max-width:1150px;margin:0 auto;padding:.4rem 1rem;display:flex;flex-wrap:wrap;gap:.25rem}
+  .nav-inner button{background:transparent;border:none;font-family:var(--sans);font-weight:700;color:var(--burgundy);padding:.38rem .6rem;border-radius:8px;cursor:pointer;font-size:.82rem;transition:background .15s,color .15s}
+  .nav-inner button:hover{background:var(--blush)}
+  .nav-inner button.active{background:var(--burgundy);color:#fff}
+  .nav-sep{width:1px;background:var(--gold-light);margin:.2rem .3rem}
+
+  main{max-width:1000px;margin:0 auto;padding:1.5rem 1.1rem 5rem}
+  section.page{display:none;animation:fade .4s ease}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--paper);border:1px solid var(--gold-light);border-radius:16px;padding:1.3rem 1.4rem;margin:1.1rem 0;box-shadow:0 3px 12px var(--shadow)}
+  .card.tinted{background:linear-gradient(160deg,#fffdf9,var(--blush))}
+  .lead{font-family:var(--serif);font-size:1.35rem;color:var(--burgundy-dark);font-style:italic}
+  .pill{display:inline-block;background:var(--blush);color:var(--burgundy-dark);border-radius:999px;padding:.15rem .7rem;font-size:.78rem;font-weight:700;margin:.15rem .2rem}
+  .btn{background:var(--burgundy);color:#fff;border:none;border-radius:10px;padding:.55rem 1.1rem;font-family:var(--sans);font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 2px 6px var(--shadow);transition:transform .12s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--burgundy);border:1.5px solid var(--burgundy)}
+  .btn.gold{background:var(--gold);color:#fff}
+  .btn.sm{padding:.35rem .7rem;font-size:.82rem}
+  .hero{text-align:center;padding:2.2rem 1rem 1rem}
+  .hero .crest-big{font-size:3rem}
+  .hero .sub{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--gold)}
+
+  .grid{display:grid;gap:1rem}
+  .grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid.three{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .grid.four{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+  .char-card{background:var(--paper);border:1px solid var(--gold-light);border-radius:14px;padding:.6rem;text-align:center;box-shadow:0 2px 8px var(--shadow);transition:transform .15s}
+  .char-card:hover{transform:translateY(-3px)}
+  .char-card svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+  .char-card h4{margin:.35rem 0 .1rem;font-size:1.2rem}
+  .char-card .role{font-size:.72rem;color:#8a7a7e;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .char-card .tag{display:inline-block;background:var(--blush);color:var(--burgundy-dark);border-radius:8px;padding:.08rem .45rem;font-size:.68rem;font-weight:700;margin:.1rem}
+
+  .flashwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem}
+  .flip{perspective:900px;height:150px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6rem;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+  .flip-front{background:linear-gradient(160deg,var(--burgundy),var(--burgundy-dark));color:#fff}
+  .flip-front .emoji{font-size:2.2rem}
+  .flip-front .word{font-family:var(--serif);font-size:1.35rem;font-weight:600;margin-top:.2rem}
+  .flip-back{background:var(--paper);border:1.5px solid var(--gold-light);transform:rotateY(180deg);color:var(--ink);font-size:.86rem}
+  .flip-back .zh{display:none}
+  body.show-zh .flip-back .zh{display:block;margin-top:.3rem}
+
+  .match-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .match-col h4{text-align:center;font-size:1.1rem}
+  .match-item{background:var(--paper);border:1.5px solid var(--gold-light);border-radius:10px;padding:.55rem .7rem;margin:.4rem 0;cursor:pointer;font-weight:600;font-size:.88rem;transition:all .15s}
+  .match-item:hover{border-color:var(--burgundy)}
+  .match-item.selected{background:var(--gold-light);border-color:var(--gold)}
+  .match-item.matched{background:#e4f0e4;border-color:var(--sage);color:var(--sage);cursor:default;opacity:.75}
+  .match-item.wrong{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .quiz .q{margin:1rem 0;padding:1rem;background:var(--paper);border-radius:12px;border:1px solid var(--gold-light)}
+  .quiz .q p.qtext{font-weight:700;margin:.1rem 0 .6rem}
+  .quiz .opt{display:block;width:100%;text-align:left;background:var(--cream);border:1.5px solid var(--gold-light);border-radius:9px;padding:.5rem .8rem;margin:.35rem 0;cursor:pointer;font-family:var(--sans);font-size:.9rem;transition:all .12s}
+  .quiz .opt:hover{border-color:var(--burgundy)}
+  .quiz .opt.correct{background:#e4f0e4;border-color:var(--sage);color:var(--sage);font-weight:700}
+  .quiz .opt.incorrect{background:#f7e3e3;border-color:#b34;color:#b34}
+  .quiz .fb{margin-top:.4rem;font-size:.85rem;font-style:italic;display:none}
+  .quiz .q.answered .fb{display:block}
+
+  .dialogue{background:linear-gradient(160deg,#fffdf9,var(--blush));border-radius:14px;padding:1rem 1.2rem}
+  .bubble{background:#fff;border:1.5px solid var(--gold-light);border-radius:14px;padding:.6rem .9rem;margin:.6rem 0;max-width:88%}
+  .bubble.right{margin-left:auto;background:var(--blush)}
+  .bubble .who{font-weight:800;color:var(--burgundy);font-size:.82rem}
+  .fillsel{border:1.5px solid var(--burgundy);border-radius:8px;padding:.15rem .3rem;font-family:var(--sans);font-size:.85rem;background:#fff;color:var(--ink)}
+  .fillsel.ok{border-color:var(--sage);background:#e4f0e4}
+  .fillsel.no{border-color:#b34;background:#f7e3e3}
+
+  .scene{position:relative;background:repeating-linear-gradient(45deg,#efe3c8 0 26px,#e3d3b0 26px 52px);border:6px solid var(--gold);border-radius:14px;height:330px;overflow:hidden;box-shadow:inset 0 0 40px rgba(90,31,41,.25)}
+  .scene.garden{background:linear-gradient(#cfe3d8,#b7d3b0)}
+  .chandelier{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem}
+  .token{position:absolute;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;color:#fff;font-size:1.3rem;cursor:pointer;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .15s}
+  .token:hover{transform:scale(1.12)}
+  .token .lbl{position:absolute;bottom:-17px;font-size:.63rem;color:var(--burgundy-dark);background:#fffdf9cc;padding:0 .3rem;border-radius:6px;white-space:nowrap;font-weight:700}
+  .thought{margin-top:.8rem;min-height:56px;background:var(--paper);border:1.5px dashed var(--rose);border-radius:12px;padding:.7rem 1rem;font-style:italic}
+
+  .tracker-box{background:linear-gradient(160deg,#fffdf9,var(--blush));border-radius:14px;padding:1rem 1.2rem;text-align:center}
+  input[type=range]{width:80%;accent-color:var(--burgundy)}
+  .tracker-val{font-family:var(--serif);font-size:2rem;color:var(--burgundy);font-weight:600}
+  .chart{display:flex;align-items:flex-end;gap:6px;height:180px;padding:1rem;background:var(--paper);border-radius:12px;border:1px solid var(--gold-light);overflow-x:auto}
+  .bar{flex:1;min-width:24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .bar .fill{width:100%;background:linear-gradient(var(--rose),var(--burgundy));border-radius:6px 6px 0 0;transition:height .5s;min-height:3px}
+  .bar .num{font-size:.68rem;color:#8a7a7e;margin-top:.2rem;font-weight:700}
+  .bar .val{font-size:.66rem;color:var(--burgundy);font-weight:800}
+
+  /* sequence */
+  .seq-pool,.seq-ans{display:flex;flex-direction:column;gap:.4rem;margin:.5rem 0}
+  .seq-item{background:var(--paper);border:1.5px solid var(--gold-light);border-radius:10px;padding:.5rem .8rem;cursor:pointer;font-size:.88rem;font-weight:600;display:flex;gap:.5rem;align-items:center;transition:all .12s}
+  .seq-item:hover{border-color:var(--burgundy)}
+  .seq-item .badge-n{background:var(--burgundy);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex:0 0 auto}
+  .seq-item.right{background:#e4f0e4;border-color:var(--sage)}
+  .seq-item.wrongpos{background:#f7e3e3;border-color:#b34}
+  .seq-item.used{opacity:.4;pointer-events:none}
+
+  /* truth meter */
+  .truth-box{text-align:center;background:linear-gradient(160deg,#fffdf9,var(--blush));border-radius:14px;padding:1.1rem}
+  .truth-track{display:flex;justify-content:space-between;max-width:80%;margin:.2rem auto;font-size:.78rem;font-weight:700}
+  .reveal-box{margin-top:.8rem;background:var(--paper);border:1.5px solid var(--gold-light);border-radius:12px;padding:.8rem 1rem;display:none}
+  .reveal-box.show{display:block;animation:fade .4s}
+
+  /* branch */
+  .branch-opt{display:block;width:100%;text-align:left;background:var(--cream);border:1.5px solid var(--gold-light);border-radius:10px;padding:.6rem .9rem;margin:.4rem 0;cursor:pointer;font-family:var(--sans);font-size:.9rem;font-weight:600;transition:all .12s}
+  .branch-opt:hover{border-color:var(--burgundy)}
+  .branch-opt.chosen{background:var(--blush);border-color:var(--burgundy)}
+  .branch-out{font-size:.88rem;margin-top:.3rem;padding:.5rem .7rem;background:#fffaf0;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;display:none}
+  .branch-opt.chosen+.branch-out{display:block}
+
+  /* letter */
+  .letter{background:#fdf8ee;border:1px solid var(--gold-light);border-radius:12px;padding:1.2rem 1.4rem;font-family:var(--serif);font-size:1.15rem;line-height:1.9;box-shadow:0 3px 12px var(--shadow);background-image:repeating-linear-gradient(#fdf8ee 0 30px,#f3ead4 30px 31px)}
+  .clue{background:var(--gold-light);border-radius:6px;padding:0 .3rem;cursor:pointer;font-weight:600;color:var(--burgundy-dark);white-space:nowrap}
+  .clue:hover{background:var(--gold);color:#fff}
+  .clue.opened{background:#e4f0e4;color:var(--sage)}
+  .clue-reveal{font-family:var(--sans);font-size:.9rem;background:var(--paper);border:1.5px dashed var(--sage);border-radius:10px;padding:.6rem .9rem;margin:.5rem 0;display:none}
+  .clue-reveal.show{display:block;animation:fade .3s}
+
+  /* comic */
+  .comic-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .panel{background:var(--paper);border:2px solid var(--gold-light);border-radius:12px;padding:.6rem;display:flex;flex-direction:column;gap:.35rem}
+  .panel .stage{background:linear-gradient(#f3ead4,#e8dcc0);border-radius:8px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.4rem;position:relative}
+  .panel .cap{font-family:var(--sans);font-size:.85rem;border:1.5px solid var(--gold-light);border-radius:8px;padding:.3rem .5rem;width:100%}
+  .panel select{font-family:var(--sans);font-size:.8rem;border:1.5px solid var(--gold-light);border-radius:8px;padding:.2rem;background:#fff}
+  .panel .speech{position:absolute;top:6px;background:#fff;border:1px solid #ccc;border-radius:10px;padding:.15rem .5rem;font-size:.72rem;max-width:90%;font-family:var(--sans)}
+
+  .badge{display:inline-flex;flex-direction:column;align-items:center;width:120px;margin:.5rem;text-align:center}
+  .badge .disc{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid var(--gold);background:radial-gradient(circle at 35% 30%,#fff6df,var(--gold-light));box-shadow:0 3px 8px var(--shadow);filter:grayscale(1) opacity(.4)}
+  .badge.earned .disc{filter:none;animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .badge .bname{font-size:.75rem;font-weight:800;margin-top:.3rem;color:var(--burgundy-dark)}
+  .badge .bcond{font-size:.66rem;color:#8a7a7e}
+
+  .embed-slot{border:2px dashed var(--rose);border-radius:12px;padding:1.1rem;background:#fffaf5;text-align:center}
+  .embed-slot .tag{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:.1rem .7rem;font-size:.72rem;font-weight:800;margin-bottom:.4rem}
+  .embed-slot code{background:#fff;border:1px solid var(--gold-light);border-radius:6px;padding:.1rem .35rem;font-size:.8rem}
+  .callout{border-left:4px solid var(--gold);background:#fffaf0;padding:.7rem 1rem;border-radius:0 10px 10px 0;margin:.8rem 0;font-size:.92rem}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--burgundy);color:#fff;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:100;transition:transform .4s;display:flex;align-items:center;gap:.5rem;max-width:90%}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;padding:2rem 1rem;color:#8a7a7e;font-size:.82rem}
+  .prog-line{height:8px;background:var(--blush);border-radius:999px;overflow:hidden;margin:.4rem 0}
+  .prog-line .p{height:100%;background:linear-gradient(90deg,var(--gold),var(--burgundy));width:0;transition:width .5s}
+  table.keytable{width:100%;border-collapse:collapse;font-size:.84rem}
+  table.keytable th,table.keytable td{border:1px solid var(--gold-light);padding:.4rem .6rem;text-align:left}
+  table.keytable th{background:var(--blush);color:var(--burgundy-dark)}
+  ol.steps li{margin:.4rem 0}
+  .act-done-tag{display:none;color:var(--sage);font-weight:800;font-size:.85rem}
+  .act-done .act-done-tag{display:inline}
+
+  .hero-art{max-width:640px;margin:0 auto}
+  .hero-art svg{width:100%;height:auto;display:block}
+  .video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid var(--gold-light);box-shadow:0 3px 12px var(--shadow);margin:.6rem 0}
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%}
+  .chap-banner{margin:.6rem 0 0}
+  .chap-banner svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 2px 8px var(--shadow)}
+  .kw-strip{display:flex;flex-direction:column;gap:.5rem}
+  .kw-chip{display:flex;align-items:center;gap:.55rem;background:var(--paper);border:1.5px solid var(--gold-light);border-radius:10px;padding:.4rem .6rem;font-size:.9rem}
+  .kw-chip b{color:var(--burgundy);font-size:1.02rem}
+  .speak-btn{background:var(--gold-light);color:var(--burgundy-dark);border:none;border-radius:999px;padding:.2rem .55rem;font-size:.85rem;font-weight:800;cursor:pointer;flex:0 0 auto;transition:transform .1s}
+  .speak-btn:hover{transform:scale(1.08);background:var(--gold);color:#fff}
+  .speak-btn.light{margin-top:.45rem;background:rgba(255,255,255,.22);color:#fff;font-size:.74rem}
+  .speak-btn.light:hover{background:rgba(255,255,255,.4);color:#fff}
+  @media(max-width:720px){
+    body{font-size:16px}h1{font-size:2rem}h2{font-size:1.6rem}
+    .match-cols,.comic-grid{grid-template-columns:1fr}
+    .nav-inner{display:none;flex-direction:column;max-height:70vh;overflow:auto}
+    .nav-inner.open{display:flex}
+    .menu-btn{display:block}
+    .scene{height:300px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="menu-btn" onclick="document.getElementById('navInner').classList.toggle('open')">☰</button>
+    <span class="brand"><span>🎩</span> Pride &amp; Prejudice</span>
+    <span class="spacer"></span>
+    <button class="lang-toggle" id="langBtn" onclick="toggleLang()">中文 ⇄ EN</button>
+  </div>
+</header>
+
+<nav class="mainnav"><div class="nav-inner" id="navInner"></div></nav>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="hero-art" id="heroArt"></div>
+    <h1>Pride and Prejudice</h1>
+    <p class="sub">An Interactive Reader for Form 2</p>
+    <p class="lead">“It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.”</p>
+    <p class="zh">「凡是有錢的單身漢，總想娶位太太，這是舉世公認的真理。」——珍・奧斯汀最有名的開場白。</p>
+  </div>
+  <div class="card tinted">
+    <h2>Welcome, readers! 👋</h2>
+    <p>This year we are reading <strong>Jane Austen's <em>Pride and Prejudice</em></strong> — a funny, romantic story about family, first impressions, and learning to change your mind. Read a chapter, then come here to play the games, take the quizzes, and earn badges.</p>
+    <p class="zh">今年我們一起閱讀珍・奧斯汀的《傲慢與偏見》——一個關於家庭、第一印象，以及學會改變想法的有趣愛情故事。每讀完一章，就回到這裡玩遊戲、做測驗、收集徽章。</p>
+    <p><button class="btn" data-go="ch1">Start Chapter 1 →</button>
+       <button class="btn ghost" data-go="characters">Meet the characters</button></p>
+  </div>
+  <div class="card">
+    <h3>🎬 Watch: the whole story in a few minutes</h3>
+    <p>New to the story? Watch this short <strong>animated summary</strong> of <em>Pride and Prejudice</em> before you start reading — then see how much you can spot in each chapter!</p>
+    <p class="zh">還沒讀過故事嗎？先看這段《傲慢與偏見》的動畫簡介，再開始閱讀，看看你能認出多少情節！</p>
+    <div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/wovDGEwvL7I" title="Pride and Prejudice — Animated Summary" loading="lazy" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    <p style="font-size:.8rem;color:#8a7a7e">▶️ "Pride and Prejudice Summary (Animated)" · needs an internet connection to play.</p>
+  </div>
+  <div class="grid two">
+    <div class="card">
+      <h3>🕰️ Life in the 1800s</h3>
+      <p><span class="pill">💍 Marriage = money</span> A woman from a not-rich family had to marry a rich man to feel safe. There were no good jobs for women.</p>
+      <p><span class="pill">🏛️ Class matters</span> Everyone "knew their place." Rich landowners looked down on poorer families.</p>
+      <p><span class="pill">💃 The ball</span> Young people met future husbands and wives at dances called <em>balls</em>.</p>
+      <p><span class="pill">📜 The estate problem</span> A father's land often had to pass to a <strong>male</strong> relative — so the five Bennet daughters could lose their home!</p>
+      <div class="zh"><p><strong>1800年代的英國：</strong>女性幾乎沒有好工作，家境不富裕的女生往往必須嫁給有錢人才有保障。社會階級分明。年輕人在「舞會」上認識未來的伴侶。父親的房產通常只能傳給男性親戚——所以班奈特家五姊妹隨時可能失去自己的家！</p></div>
+    </div>
+    <div class="card">
+      <h3>🎯 The big idea</h3>
+      <p>Clever <strong>Elizabeth Bennet</strong> meets a rich, proud gentleman, <strong>Mr Darcy</strong>. She decides she does not like him. But is her first opinion correct?</p>
+      <p>👉 Mr Darcy's <strong>PRIDE</strong> — he thinks he is better than others.<br>
+         👉 Elizabeth's <strong>PREJUDICE</strong> — she judges him too quickly.</p>
+      <p>As you read, watch how <em>both</em> of them slowly change.</p>
+      <div class="zh"><p><strong>核心概念：</strong>聰明的伊莉莎白遇見有錢又高傲的達西，斷定自己不喜歡他。但第一印象正確嗎？故事圍繞達西的「傲慢」和伊莉莎白的「偏見」。閱讀時留意他們兩人如何改變。</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🤔 Before we read — talk about it</h3>
+    <ol>
+      <li>Look at the characters page. Choose three and describe them.<span class="zh-inline"> 　【選三個角色形容一下。】</span></li>
+      <li>What special events did young women in England go to in the 1800s?<span class="zh-inline"> 　【1800年代的年輕女性會參加甚麼活動？】</span></li>
+      <li>How did young people meet their husbands and wives in the past in your culture?<span class="zh-inline"> 　【以前的人怎樣認識另一半？】</span></li>
+    </ol>
+    <div id="slot-intro"></div>
+  </div>
+  <div class="card tinted">
+    <h3>🧭 How to use this website</h3>
+    <p>📚 Read the paper book first → 💻 come here for that chapter's game &amp; quiz → 🏅 earn a badge → 📊 move your <strong>Prejudice Tracker</strong> → repeat!</p>
+    <p class="zh">先讀紙本書 → 回到這裡玩該章的遊戲和測驗 → 贏得徽章 → 拉動「偏見追蹤器」→ 重複！進度會自動儲存在這部裝置上。</p>
+    <div class="prog-line"><div class="p" id="homeProg"></div></div>
+    <p style="font-size:.85rem" id="homeProgTxt">Your progress is saved on this device.</p>
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<section class="page" id="characters">
+  <h2>👥 The People in the Story</h2>
+  <p>Tap a card to read the personality. The <span class="pill">#hashtags</span> are a modern, fun way to remember each person. The portraits are our own drawings — imagine them any way you like!</p>
+  <p class="zh">點卡片看角色個性。#hashtag 是用現代網路用語幫你記住角色。這些插圖是我們自己畫的，你也可以自由想像他們的樣子！</p>
+  <h3>The Bennet Family 🏡</h3>
+  <div class="grid three" id="charFamily"></div>
+  <h3>The Gentlemen &amp; Others 🎩</h3>
+  <div class="grid three" id="charOthers"></div>
+  <div class="card tinted">
+    <h3>🎮 Game: Match the character to the clue</h3>
+    <p>Click a <strong>name</strong> on the left, then the matching <strong>clue</strong> on the right. Get all 6 to earn a badge!</p>
+    <p class="zh">先點左邊「名字」，再點右邊對應「線索」。全部答對就贏得徽章！</p>
+    <div class="match-cols">
+      <div class="match-col"><h4>Name</h4><div id="matchNames"></div></div>
+      <div class="match-col"><h4>Clue</h4><div id="matchClues"></div></div>
+    </div>
+    <p style="text-align:center;margin-top:.8rem"><button class="btn ghost sm" onclick="resetCharMatch()">↺ Reset</button>
+      <span id="matchScore" style="font-weight:800;color:var(--sage)"></span></p>
+  </div>
+</section>
+
+<!-- VOCAB -->
+<section class="page" id="vocab">
+  <h2>📖 New Words</h2>
+  <p>From the 1800s and the book's own word list. Tap a card to <strong>flip</strong> it, or tap <strong>🔊 Say it</strong> to hear the word. Turn on <strong>中文</strong> (top-right) for Chinese help.</p>
+  <p class="zh">來自1800年代和課本生字表。點卡片可以翻面。按右上角「中文」顯示中文翻譯。</p>
+  <div class="flashwrap" id="flashwrap"></div>
+  <div class="card tinted" style="margin-top:1.6rem">
+    <h3>✏️ Warm-up: Fill the gaps</h3>
+    <p>Choose the best word for each gap. Instant feedback!</p>
+    <p class="zh">為每個空格選最合適的字，系統即時回饋。</p>
+    <div id="madlibs" style="font-size:1.05rem;line-height:2.2"></div>
+    <p style="text-align:center;margin-top:.6rem"><span id="madScore" style="font-weight:800;color:var(--sage)"></span></p>
+  </div>
+</section>
+
+<!-- CHAPTERS injected here -->
+<div id="chapterContainer"></div>
+
+<!-- TRACKER -->
+<section class="page" id="tracker">
+  <h2>📊 The Prejudice Tracker</h2>
+  <p>This is <strong>your</strong> personal graph. Each chapter, rate how much you like <strong>Mr Darcy</strong>. Watch your own opinion change — just like Elizabeth's!</p>
+  <p class="zh">這是屬於「你」的個人圖表。每章為「有多喜歡達西」評分，看看你的看法怎樣改變——就像伊莉莎白一樣！</p>
+  <div class="card">
+    <h3>My feelings about Mr Darcy 💭</h3>
+    <div class="chart" id="prejChart"></div>
+    <p style="text-align:center;font-size:.8rem;color:#8a7a7e">Height = how much you liked Darcy after each chapter (0–100)</p>
+    <p style="text-align:center"><button class="btn ghost sm" onclick="resetTracker()">↺ Clear my ratings</button></p>
+  </div>
+  <div class="callout">💡 <strong>Teacher tip:</strong> use the class poll in the Teacher tab to show the <em>whole class's</em> average on screen each week.</div>
+</section>
+
+<!-- BADGES -->
+<section class="page" id="badges">
+  <h2>🏅 My Reading Badges</h2>
+  <p>Complete the games and quizzes to unlock badges. Grey = locked, gold = earned!</p>
+  <p class="zh">完成遊戲和測驗解鎖徽章。灰色＝未解鎖，金色＝已獲得！</p>
+  <div class="card">
+    <div id="badgeWrap" style="display:flex;flex-wrap:wrap;justify-content:center"></div>
+    <div class="prog-line"><div class="p" id="badgeProg"></div></div>
+    <p style="text-align:center;font-weight:700" id="badgeCount"></p>
+  </div>
+</section>
+
+<!-- TEACHER -->
+<section class="page" id="teacher">
+  <h2>🍎 Teacher Hub</h2>
+  <div class="callout">This tab is for <strong>you</strong>. Answer keys are in a collapsible at the bottom so they don't spoil the games.</div>
+  <div class="card">
+    <h3>1 · How to put this online (hosting)</h3>
+    <p>The whole website is <strong>one file</strong> (<code>index.html</code>) and works offline once loaded. To share:</p>
+    <ol class="steps">
+      <li><strong>Google Sites</strong> — host the file on Drive and embed it, or use <em>Embed → Upload</em>.</li>
+      <li><strong>School LMS</strong> (Google Classroom / Moodle) — upload <code>index.html</code> as a resource.</li>
+      <li><strong>Free hosting</strong> — drag the file into Netlify Drop or GitHub Pages for a public link.</li>
+      <li><strong>Offline</strong> — just email the file; it opens in any browser, no install.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>2 · Adding class tools (Padlet / Google Forms)</h3>
+    <p>Each chapter's discussion box has a labelled <strong>slot</strong>. To switch one on, open <code>index.html</code> in a text editor, find <code>EMBEDS</code> near the top of the <code>&lt;script&gt;</code>, and paste your link:</p>
+    <div class="embed-slot" style="text-align:left">
+      <span class="tag">EXAMPLE</span>
+      <pre style="white-space:pre-wrap;font-size:.82rem;margin:0"><code>const EMBEDS = {
+  intro: "https://padlet.com/embed/abc123",
+  ch1:   "https://padlet.com/embed/def456",
+  ch8:   "https://docs.google.com/forms/d/e/XXXX/viewform?embedded=true",
+  poll:  ""   // whole-class 'likeability' poll
+};</code></pre>
+    </div>
+    <p style="font-size:.9rem"><strong>Get the link:</strong> Padlet → <em>Share → Embed</em> (copy the <code>src</code> URL). Google Forms → <em>Send → &lt;&gt;</em> (copy the <code>src</code> URL). Save and re-upload — the slot becomes a live board.</p>
+    <div class="callout">🎙️ Padlet also accepts voice recordings, so any slot doubles as a "voice-acting / dubbing" wall.</div>
+  </div>
+  <div class="card">
+    <h3>3 · Weekly rhythm (12 chapters)</h3>
+    <table class="keytable">
+      <tr><th>Week</th><th>Chapter</th><th>Big idea</th></tr>
+      <tr><td>0</td><td>Intro + Vocabulary</td><td>Regency world; key words; meet the family</td></tr>
+      <tr><td>1–12</td><td>1 → 12</td><td>One chapter per week (or per fortnight for a lighter pace)</td></tr>
+    </table>
+    <p style="font-size:.88rem;margin-top:.5rem">Each chapter has: a summary, a signature interactive activity, a 4-question quiz, a prejudice-tracker slider, and a discussion slot.</p>
+  </div>
+  <div class="card">
+    <h3>4 · Answer keys</h3>
+    <details><summary style="cursor:pointer;font-weight:700;color:var(--burgundy)">Show all quiz &amp; game answers</summary>
+      <div style="margin-top:.6rem;font-size:.88rem" id="answerKey"></div>
+    </details>
+  </div>
+  <div class="card">
+    <h3>5 · Notes &amp; honest limits</h3>
+    <p>📌 <strong>Progress saving</strong> uses the browser's local storage — reliable per-device, but it does not sync between devices or report to you. For teacher-visible results, use a Google Form (slot above).</p>
+    <p>📌 <strong>Copyright:</strong> summaries are in our own simple English and portraits are original drawings — safe to share. Short quoted lines are used only for teaching activities.</p>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+<footer>Made for Form 2 English · <em>Pride and Prejudice</em> interactive reader 🌹<br>Progress is saved on this device only.</footer>
+
+<script>
+/* ============ TEACHER: paste embed links here ============ */
+const EMBEDS = { intro:"", poll:"",
+  ch1:"",ch2:"",ch3:"",ch4:"",ch5:"",ch6:"",ch7:"",ch8:"",ch9:"",ch10:"",ch11:"",ch12:"" };
+/* ========================================================= */
+
+/* ---------- storage ---------- */
+const STORE='pp_f2_v2';
+let state=JSON.parse(localStorage.getItem(STORE)||'{}');
+state.prej=state.prej||{}; state.badges=state.badges||[]; state.quiz=state.quiz||{}; state.act=state.act||{};
+function save(){localStorage.setItem(STORE,JSON.stringify(state));updateProgress();}
+
+/* ---------- language ---------- */
+function toggleLang(){
+  document.body.classList.toggle('show-zh');
+  const on=document.body.classList.contains('show-zh');
+  document.getElementById('langBtn').textContent=on?'EN ⇄ 中文':'中文 ⇄ EN';
+  localStorage.setItem('pp_lang',on?'1':'0');
+}
+if(localStorage.getItem('pp_lang')==='1')toggleLang();
+
+/* ---------- nav ---------- */
+const CIRC=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫'];
+function buildNav(){
+  const n=document.getElementById('navInner');
+  let h=`<button data-go="home">🏠 Home</button>
+    <button data-go="characters">👥 Characters</button>
+    <button data-go="vocab">📖 Vocab</button><span class="nav-sep"></span>`;
+  for(let i=1;i<=12;i++) h+=`<button data-go="ch${i}">${CIRC[i-1]}</button>`;
+  h+=`<span class="nav-sep"></span>
+    <button data-go="tracker">📊 Tracker</button>
+    <button data-go="badges">🏅 Badges</button>
+    <button data-go="teacher">🍎 Teacher</button>`;
+  n.innerHTML=h;
+  n.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+}
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById(id);if(t)t.classList.add('active');
+  document.querySelectorAll('.nav-inner button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  document.getElementById('navInner').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go]');if(el&&!el.closest('.nav-inner'))go(el.dataset.go);});
+
+/* ---------- toast + badges ---------- */
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+const BADGES=[
+  {id:'wordsmith',emoji:'🔤',name:'Word Explorer',cond:'Flip every vocabulary card'},
+  {id:'matchmaker',emoji:'💘',name:'Matchmaker',cond:'Match all characters'},
+  {id:'madlibs',emoji:'✏️',name:'Grammar Star',cond:'Finish the vocab warm-up'},
+  {id:'ch1',emoji:'🗝️',name:'Plan Uncovered',cond:'Pass the Ch 1 quiz'},
+  {id:'ch2',emoji:'💃',name:'Ballroom Observer',cond:'Pass the Ch 2 quiz'},
+  {id:'ch3',emoji:'🚶',name:'Loyal Sister',cond:'Pass the Ch 3 quiz'},
+  {id:'ch4',emoji:'🚩',name:'Lie Detector',cond:'Pass the Ch 4 quiz'},
+  {id:'ch5',emoji:'🕺',name:'Sharp Dancer',cond:'Pass the Ch 5 quiz'},
+  {id:'ch6',emoji:'💔',name:'Bold Refusal',cond:'Pass the Ch 6 quiz'},
+  {id:'ch7',emoji:'🌩️',name:'Storm Weathered',cond:'Pass the Ch 7 quiz'},
+  {id:'ch8',emoji:'✉️',name:'Truth Seeker',cond:'Pass the Ch 8 quiz'},
+  {id:'ch9',emoji:'🏰',name:'Pemberley Visitor',cond:'Pass the Ch 9 quiz'},
+  {id:'ch10',emoji:'🕵️',name:'Secret Hero',cond:'Pass the Ch 10 quiz'},
+  {id:'ch11',emoji:'👑',name:'Stood Her Ground',cond:'Pass the Ch 11 quiz'},
+  {id:'ch12',emoji:'💍',name:'Happy Ever After',cond:'Pass the Ch 12 quiz'},
+  {id:'tracker',emoji:'📊',name:'Opinion Keeper',cond:'Save 6 tracker ratings'},
+  {id:'master',emoji:'🎓',name:'Story Master',cond:'Clear all 12 chapters'}
+];
+function award(id){
+  if(state.badges.includes(id))return;
+  state.badges.push(id);save();
+  const b=BADGES.find(x=>x.id===id);if(b)toast('🎉 Badge unlocked: '+b.name+' '+b.emoji);
+  renderBadges();
+  const chDone=[1,2,3,4,5,6,7,8,9,10,11,12].every(i=>state.badges.includes('ch'+i));
+  if(chDone)award('master');
+}
+function markAct(n){if(state.act[n])return;state.act[n]=true;save();toast('✨ Chapter '+n+' activity complete!');}
+
+/* ---------- SVG portraits ---------- */
+function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');
+  let r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);
+  const f=x=>Math.max(0,Math.min(255,Math.round(x+(amt/100)*255)));return`rgb(${f(r)},${f(g)},${f(b)})`;}
+function portrait(o){
+  const skin=o.skin,hair=o.hair,cloth=o.cloth,bg=o.bg||'#f6e7ea';
+  function body(){
+    let s=`<path d="M14,140 C14,110 34,98 60,98 C86,98 106,110 106,140 Z" fill="${cloth}"/>`;
+    if(o.type==='coat'){
+      s+=`<path d="M60,98 L48,140 L44,140 L54,100 Z" fill="rgba(0,0,0,.12)"/><path d="M60,98 L72,140 L76,140 L66,100 Z" fill="rgba(0,0,0,.12)"/>`;
+      s+=`<path d="M60,100 L44,112 L52,120 L60,108 Z" fill="${shade(cloth,-18)}"/><path d="M60,100 L76,112 L68,120 L60,108 Z" fill="${shade(cloth,-18)}"/>`;
+      s+=`<path d="M60,100 L54,118 L60,126 L66,118 Z" fill="#fdfaf3"/>`;
+    }else if(o.type==='military'){
+      s+=`<rect x="56" y="100" width="8" height="40" fill="${shade(cloth,-20)}"/>`;
+      for(let y=106;y<=134;y+=9)s+=`<circle cx="60" cy="${y}" r="2.4" fill="#e8c65a"/>`;
+      s+=`<path d="M22,110 q10,-8 20,-2 l-3,8 q-9,-4 -18,2 Z" fill="#e8c65a"/><path d="M98,110 q-10,-8 -20,-2 l3,8 q9,-4 18,2 Z" fill="#e8c65a"/>`;
+      s+=`<path d="M60,100 L54,116 L60,122 L66,116 Z" fill="#fdfaf3"/>`;
+    }else if(o.type==='clergy'){
+      s+=`<rect x="55" y="104" width="10" height="16" fill="#fdfaf3"/><path d="M60,100 L50,116 L55,104 Z M60,100 L70,116 L65,104 Z" fill="${shade(cloth,-15)}"/>`;
+    }else{
+      s+=`<path d="M60,98 C50,104 44,112 42,120 C52,112 68,112 78,120 C76,112 70,104 60,98 Z" fill="${shade(cloth,10)}"/>`;
+      if(o.necklace)s+=`<circle cx="60" cy="116" r="2.6" fill="#e8c65a"/>`;
+    }
+    return s;
+  }
+  const neck=`<path d="M52,84 h16 v10 q-8,7 -16,0 Z" fill="${shade(skin,-8)}"/>`;
+  const head=`<ellipse cx="60" cy="58" rx="27" ry="30" fill="${skin}"/><ellipse cx="33" cy="60" rx="5" ry="7" fill="${skin}"/><ellipse cx="87" cy="60" rx="5" ry="7" fill="${skin}"/>`;
+  function face(){
+    const eye=`<ellipse cx="50" cy="58" rx="4.4" ry="5.2" fill="#fff"/><circle cx="50.5" cy="59" r="2.7" fill="#3a2a22"/><circle cx="51.5" cy="58" r=".9" fill="#fff"/><ellipse cx="70" cy="58" rx="4.4" ry="5.2" fill="#fff"/><circle cx="69.5" cy="59" r="2.7" fill="#3a2a22"/><circle cx="70.5" cy="58" r=".9" fill="#fff"/>`;
+    const bc=shade(hair,-10);let brow;
+    if(o.expr==='worried')brow=`<path d="M44,49 Q50,52 56,50" stroke="${bc}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M64,50 Q70,52 76,49" stroke="${bc}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    else if(o.expr==='haughty'||o.expr==='serious')brow=`<path d="M44,50 L57,48" stroke="${bc}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M63,48 L76,50" stroke="${bc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else brow=`<path d="M45,49 Q50,47 56,49" stroke="${bc}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M64,49 Q70,47 75,49" stroke="${bc}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    const nose=`<path d="M60,60 q-2.5,6 -1,8 q1,1.5 3,0" stroke="${shade(skin,-16)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    let mouth;
+    if(o.expr==='bigSmile')mouth=`<path d="M50,74 Q60,84 70,74 Q60,79 50,74 Z" fill="#a83a52"/>`;
+    else if(o.expr==='smile'||o.expr==='charm')mouth=`<path d="M52,75 Q60,81 68,75" stroke="#a83a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else if(o.expr==='worried')mouth=`<path d="M53,78 Q60,74 67,78" stroke="#a83a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else if(o.expr==='smirk')mouth=`<path d="M52,76 Q60,79 68,74" stroke="#a83a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else if(o.expr==='haughty')mouth=`<path d="M53,77 Q60,75 67,77" stroke="#a83a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else if(o.expr==='grin')mouth=`<path d="M51,74 Q60,83 69,74 Z" fill="#a83a52"/><path d="M51,74 H69" stroke="#fff" stroke-width="1.6"/>`;
+    else mouth=`<path d="M53,76 H67" stroke="#a83a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    const blush=`<ellipse cx="45" cy="68" rx="5" ry="3" fill="#e79aa6" opacity=".5"/><ellipse cx="75" cy="68" rx="5" ry="3" fill="#e79aa6" opacity=".5"/>`;
+    return blush+eye+brow+nose+mouth;
+  }
+  function hairBack(){
+    if(o.hairStyle==='longCurls')return`<path d="M28,54 C24,84 26,104 34,116 C40,104 36,86 40,66 Z" fill="${hair}"/><path d="M92,54 C96,84 94,104 86,116 C80,104 84,86 80,66 Z" fill="${hair}"/><circle cx="33" cy="112" r="7" fill="${hair}"/><circle cx="87" cy="112" r="7" fill="${hair}"/><circle cx="30" cy="98" r="6" fill="${shade(hair,8)}"/><circle cx="90" cy="98" r="6" fill="${shade(hair,8)}"/>`;
+    if(o.hairStyle==='bun')return`<circle cx="60" cy="24" r="12" fill="${hair}"/>`;
+    if(o.hairStyle==='updo')return`<ellipse cx="60" cy="26" rx="26" ry="18" fill="${hair}"/>`;
+    return'';
+  }
+  function hairFront(){
+    if(o.hairStyle==='shortNeat')return`<path d="M32,60 C29,34 42,22 60,22 C78,22 91,34 88,60 C86,47 84,42 74,40 C70,52 50,52 46,40 C36,42 34,47 32,60 Z" fill="${hair}"/>`;
+    if(o.hairStyle==='shortWavy')return`<path d="M32,60 C30,32 44,22 60,22 C76,22 90,32 88,60 C85,48 86,40 78,40 C74,46 70,42 66,44 C62,40 58,40 54,44 C50,42 46,46 42,40 C34,40 35,48 32,60 Z" fill="${hair}"/>`;
+    if(o.hairStyle==='shortGrey')return`<path d="M34,58 C33,40 44,30 60,30 C76,30 87,40 86,58 C84,48 82,44 72,44 C68,50 52,50 48,44 C38,44 36,48 34,58 Z" fill="${hair}"/>`;
+    if(o.hairStyle==='bun')return`<path d="M33,58 C33,32 46,22 60,22 C74,22 87,32 87,58 C84,44 82,40 60,40 C38,40 36,44 33,58 Z" fill="${hair}"/><path d="M60,24 V40" stroke="${shade(hair,-14)}" stroke-width="1.4"/>`;
+    if(o.hairStyle==='longCurls')return`<path d="M30,60 C28,30 44,18 60,18 C76,18 92,30 90,60 C86,44 84,40 60,40 C36,40 34,44 30,60 Z" fill="${hair}"/>`;
+    if(o.hairStyle==='updo')return`<path d="M34,54 C34,34 46,26 60,26 C74,26 86,34 86,54 C82,44 80,42 60,42 C40,42 38,44 34,54 Z" fill="${hair}"/>`;
+    return'';
+  }
+  function acc(){let s='';
+    if(o.glasses)s+=`<g stroke="#4a3a2a" stroke-width="1.8" fill="none"><circle cx="50" cy="59" r="7"/><circle cx="70" cy="59" r="7"/><path d="M57,59 H63"/><path d="M43,57 L37,55"/><path d="M77,57 L83,55"/></g>`;
+    if(o.cap)s+=`<path d="M30,40 Q60,10 90,40 Q60,30 30,40 Z" fill="#fdfaf3" stroke="#e6d9c0" stroke-width="1.2"/>`;
+    if(o.feather)s+=`<path d="M78,26 Q96,6 90,-2 Q84,10 74,20 Z" fill="#c98a97"/>`;
+    if(o.jewels)s+=`<circle cx="60" cy="118" r="3" fill="#e8c65a"/><circle cx="52" cy="116" r="2" fill="#c98a97"/><circle cx="68" cy="116" r="2" fill="#c98a97"/>`;
+    if(o.star)s+=`<text x="86" y="30" font-size="16">★</text>`;
+    return s;
+  }
+  return`<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.name}">
+    <defs><radialGradient id="bg${o.id}" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="${shade(bg,12)}"/><stop offset="100%" stop-color="${bg}"/></radialGradient></defs>
+    <rect x="0" y="0" width="120" height="140" rx="16" fill="url(#bg${o.id})"/>
+    ${hairBack()}${body()}${neck}${head}${hairFront()}${face()}${acc()}
+    <rect x="2" y="2" width="116" height="136" rx="15" fill="none" stroke="#e8cf9a" stroke-width="2.5"/></svg>`;
+}
+
+/* ---------- audio pronunciation ---------- */
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)){toast('🔇 This browser can\'t play audio pronunciation.');return;}
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=0.85;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- decorative SVG graphics ---------- */
+function svgHouse(cx,by,s,col){col=col||'#9a8a76';const w=90*s,h=52*s,x=cx-w/2,y=by-h;
+  let win='';[0.16,0.4,0.6,0.84].forEach(f=>{win+=`<rect x="${x+w*f-5*s}" y="${y+14*s}" width="${10*s}" height="${13*s}" fill="#f3ead4"/>`;});
+  return`<g><polygon points="${x-8},${y} ${x+w+8},${y} ${cx},${y-26*s}" fill="${shade(col,-16)}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>${win}<rect x="${cx-7*s}" y="${by-22*s}" width="${14*s}" height="${22*s}" fill="#5a4636"/><rect x="${x+12*s}" y="${y-16*s}" width="${8*s}" height="${16*s}" fill="${shade(col,-24)}"/></g>`;}
+function svgTree(cx,by,s){return`<g><rect x="${cx-3*s}" y="${by-16*s}" width="${6*s}" height="${18*s}" fill="#8a6a4a"/><circle cx="${cx}" cy="${by-28*s}" r="${17*s}" fill="#8fb37e"/><circle cx="${cx-12*s}" cy="${by-20*s}" r="${11*s}" fill="#7ea36e"/><circle cx="${cx+12*s}" cy="${by-20*s}" r="${11*s}" fill="#9cbf8b"/></g>`;}
+function svgFig(cx,by,s,col){col=col||'#7a2e3a';return`<g><path d="M${cx-9*s},${by} Q${cx},${by-20*s} ${cx+9*s},${by} Z" fill="${col}"/><circle cx="${cx}" cy="${by-22*s}" r="${6*s}" fill="${shade(col,12)}"/></g>`;}
+function svgHeart(cx,cy,s,col){return`<path transform="translate(${cx},${cy}) scale(${s})" d="M0,4 C0,-2 -7,-2 -7,3 C-7,8 0,11 0,13 C0,11 7,8 7,3 C7,-2 0,-2 0,4 Z" fill="${col}"/>`;}
+function heroArt(){return`<svg viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Regency countryside scene">
+  <defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e9ec"/><stop offset="1" stop-color="#fdf7ef"/></linearGradient></defs>
+  <rect width="800" height="230" rx="18" fill="url(#hsky)"/>
+  <circle cx="655" cy="60" r="42" fill="#f0d9a0" opacity=".25"/><circle cx="655" cy="60" r="30" fill="#f0d9a0"/>
+  <path d="M0,175 Q220,135 420,172 T800,158 V230 H0 Z" fill="#cfe0cf"/>
+  <path d="M0,196 Q260,165 520,198 T800,192 V230 H0 Z" fill="#b7d3b0"/>
+  <path d="M372,230 Q400,196 388,176 Q380,162 402,150" stroke="#ead9b6" stroke-width="15" fill="none" stroke-linecap="round"/>
+  ${svgTree(110,168,1.5)}${svgTree(704,176,1.15)}${svgTree(58,192,1.05)}
+  ${svgHouse(400,150,1.35,'#a08a72')}
+  ${svgFig(360,206,1.5,'#7a2e3a')}${svgFig(392,206,1.5,'#33456a')}
+  <text x="150" y="60" font-size="20" fill="#c98a97">✦</text><text x="520" y="46" font-size="15" fill="#c9a86a">✦</text><text x="250" y="40" font-size="13" fill="#c98a97">✦</text></svg>`;}
+const CH_ART={
+ 1:{c1:'#eef3ee',c2:'#dfe6df',m:'house'},2:{c1:'#f7e6ea',c2:'#f0dfe2',m:'chandelier'},3:{c1:'#e8f2e8',c2:'#d6ecd6',m:'country'},
+ 4:{c1:'#f0f0e6',c2:'#e6e6dc',m:'church'},5:{c1:'#faf1d8',c2:'#f3e6c6',m:'chandelier'},6:{c1:'#f7e6ec',c2:'#f0dae2',m:'ring'},
+ 7:{c1:'#e6ecf5',c2:'#d6dfee',m:'storm'},8:{c1:'#faf2dd',c2:'#f0e6c8',m:'letter'},9:{c1:'#e4edf5',c2:'#d3e2ee',m:'manor'},
+ 10:{c1:'#ece4ec',c2:'#ddd2dd',m:'carriage'},11:{c1:'#fbe4ee',c2:'#f6d5e2',m:'hearts'},12:{c1:'#fbeeda',c2:'#f5e2c4',m:'wedding'}};
+function chapterArt(n){
+  const a=CH_ART[n]||CH_ART[1],gy=74;let m='';
+  const hills=`<path d="M0,58 Q120,40 220,56 T400,50 V90 H0 Z" fill="#cfe0cf" opacity=".85"/><path d="M0,72 Q140,56 260,74 T400,70 V90 H0 Z" fill="#b7d3b0"/>`;
+  if(a.m==='house')m=hills+svgTree(70,gy,0.8)+svgHouse(200,gy,0.85,'#a08a72')+svgTree(330,gy,0.7);
+  else if(a.m==='manor')m=hills+svgTree(64,gy,0.8)+svgHouse(200,gy-2,1.05,'#9aa2ac')+svgTree(338,gy,0.75)+`<ellipse cx="200" cy="86" rx="120" ry="5" fill="#bcd8e0" opacity=".7"/>`;
+  else if(a.m==='chandelier')m=`<line x1="200" y1="6" x2="200" y2="22" stroke="#b8893b" stroke-width="2"/><ellipse cx="200" cy="26" rx="26" ry="8" fill="#e8cf9a"/>`+[176,190,200,210,224].map(x=>`<circle cx="${x}" cy="30" r="6" fill="#ffd76b" opacity=".3"/><circle cx="${x}" cy="30" r="3" fill="#ffd76b"/>`).join('')+svgFig(150,gy,0.95,'#7a2e3a')+svgFig(250,gy,0.95,'#33456a')+`<text x="108" y="42" font-size="16" fill="#b8893b">♪</text><text x="298" y="34" font-size="18" fill="#b8893b">♫</text>`;
+  else if(a.m==='country')m=hills+svgTree(80,gy,1.0)+svgTree(322,gy,0.85)+`<path d="M150,80 Q210,60 250,44" stroke="#ead9b6" stroke-width="9" fill="none" stroke-linecap="round"/>`+svgFig(206,66,0.8,'#7a2e3a')+`<g stroke="#7fa9c9" stroke-width="2" stroke-linecap="round">${[120,140,160,270,290].map(x=>`<line x1="${x}" y1="18" x2="${x-4}" y2="30"/>`).join('')}</g>`;
+  else if(a.m==='church')m=hills+`<g><rect x="178" y="40" width="44" height="36" fill="#d8cbb0"/><polygon points="176,40 224,40 200,22" fill="#b7a184"/><rect x="196" y="16" width="8" height="24" fill="#c7b596"/><rect x="197.5" y="7" width="5" height="10" fill="#8a7a5a"/><rect x="194" y="10" width="12" height="4" fill="#8a7a5a"/><rect x="192" y="52" width="8" height="16" rx="4" fill="#8a7a5a"/></g>`+svgTree(322,gy,0.8);
+  else if(a.m==='ring')m=hills+`<g><polygon points="200,30 190,40 200,44 210,40" fill="#bfe3f0"/><polygon points="190,40 200,44 200,58 187,44" fill="#a9d3e6"/><polygon points="210,40 200,44 200,58 213,44" fill="#8fc0d8"/><ellipse cx="200" cy="66" rx="19" ry="19" fill="none" stroke="#e8c65a" stroke-width="6"/></g><text x="150" y="42" font-size="15" fill="#e8c65a">✦</text><text x="246" y="52" font-size="13" fill="#e8c65a">✦</text>`;
+  else if(a.m==='storm')m=`<g><ellipse cx="200" cy="34" rx="46" ry="18" fill="#8a9ab0"/><ellipse cx="172" cy="40" rx="24" ry="14" fill="#9aa8ba"/><ellipse cx="228" cy="40" rx="24" ry="14" fill="#9aa8ba"/><polygon points="196,48 210,48 200,64 208,64 190,86 197,68 187,68" fill="#f0c94a"/></g><g stroke="#7fa9c9" stroke-width="2" stroke-linecap="round">${[150,168,236,258].map(x=>`<line x1="${x}" y1="52" x2="${x-4}" y2="66"/>`).join('')}</g>`;
+  else if(a.m==='letter')m=hills+`<g><rect x="166" y="30" width="68" height="46" rx="3" fill="#fdfaf3" stroke="#c9a86a" stroke-width="1.5"/><polyline points="166,34 200,58 234,34" fill="none" stroke="#c9a86a" stroke-width="1.5"/><circle cx="200" cy="60" r="7" fill="#b23a3a"/><path d="M250,32 l16,-14" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round"/><path d="M264,16 l7,2 -4,6Z" fill="#7a2e3a"/></g>`;
+  else if(a.m==='carriage')m=`<circle cx="322" cy="24" r="12" fill="#f0e0a0"/>${[120,150,270,300,342].map(x=>`<text x="${x}" y="24" font-size="10" fill="#e8cf9a">✦</text>`).join('')}<g><rect x="168" y="46" width="56" height="24" rx="6" fill="#5f4f5f"/><rect x="176" y="50" width="16" height="12" rx="2" fill="#cfc0d0"/><path d="M224,58 h16 l-4,12 h-12Z" fill="#4a3a4a"/><circle cx="182" cy="74" r="8" fill="#3a2e3a" stroke="#c9a86a" stroke-width="2"/><circle cx="214" cy="74" r="8" fill="#3a2e3a" stroke="#c9a86a" stroke-width="2"/></g><path d="M0,82 H400 V90 H0Z" fill="#4a3f52"/>`;
+  else if(a.m==='hearts')m=hills+svgFig(160,gy,0.95,'#7a2e3a')+svgFig(240,gy,0.95,'#33456a')+svgHeart(200,32,1.7,'#d0566e')+svgHeart(150,40,1.0,'#e2879a')+svgHeart(258,44,1.1,'#e2879a');
+  else m=hills+`<g><rect x="182" y="44" width="36" height="30" fill="#e0d4bc"/><polygon points="180,44 220,44 200,28" fill="#c0aa8c"/><rect x="197" y="18" width="6" height="10" fill="#8a7a5a"/></g><path d="M150,74 Q150,40 200,40 Q250,40 250,74" fill="none" stroke="#9cbf8b" stroke-width="5"/>`+[150,160,240,250].map((x,i)=>svgHeart(x,44+(i%2)*6,0.9,'#d0566e')).join('')+svgFig(176,gy,0.9,'#c98a97')+svgFig(224,gy,0.9,'#33456a');
+  return`<svg viewBox="0 0 400 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chapter ${n} illustration">
+    <defs><linearGradient id="cg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.c1}"/><stop offset="1" stop-color="${a.c2}"/></linearGradient></defs>
+    <rect width="400" height="90" rx="14" fill="url(#cg${n})"/>${m}
+    <rect x="1.5" y="1.5" width="397" height="87" rx="13" fill="none" stroke="#e8cf9a" stroke-width="2"/></svg>`;}
+
+/* ---------- glossary + per-chapter key words ---------- */
+const GLOSS={
+ tease:{def:'To make fun of someone in a kind way.',zh:'逗弄'},
+ nerves:{def:'Feelings of worry.',zh:'焦慮不安'},
+ sensible:{def:'Careful and good at making decisions.',zh:'明智的'},
+ gentleman:{def:'A man from a rich family.',zh:'紳士'},
+ ball:{def:'A large party where people dance.',zh:'舞會'},
+ proud:{def:'Thinking you are better than others.',zh:'高傲的'},
+ pride:{def:'A feeling that you are better than others.',zh:'傲慢；自尊'},
+ estate:{def:'A large area of land owned by one person.',zh:'莊園、地產'},
+ encourage:{def:'To tell someone they should do something.',zh:'鼓勵'},
+ carriage:{def:'A four-wheeled vehicle pulled by horses.',zh:'馬車'},
+ servant:{def:'A person who cooks and cleans in a home.',zh:'僕人'},
+ jealous:{def:'Unhappy because someone prefers another person.',zh:'嫉妒的'},
+ clergyman:{def:'A man who works for the Church.',zh:'牧師'},
+ officer:{def:'A soldier who leads other soldiers.',zh:'軍官'},
+ regiment:{def:'A large group of soldiers.',zh:'軍團'},
+ inherit:{def:'To get money or land from someone who has died.',zh:'繼承'},
+ embarrassed:{def:'Worried about what others think of you.',zh:'尷尬的'},
+ polite:{def:'Acting in a nice, kind way.',zh:'有禮貌的'},
+ forgive:{def:'To stop being angry with someone.',zh:'原諒'},
+ opinion:{def:'Your thoughts about a person or thing.',zh:'看法；意見'},
+ propose:{def:'To ask someone to marry you.',zh:'求婚'},
+ wedding:{def:'When two people get married.',zh:'婚禮'},
+ prejudice:{def:'Disliking someone before you really know them.',zh:'偏見'},
+ ruin:{def:'To spoil or destroy something.',zh:'毀掉'},
+ trust:{def:'To believe someone is good and honest.',zh:'信任'},
+ debt:{def:'Money that you owe to someone.',zh:'債務'},
+ blame:{def:'To say someone did something wrong.',zh:'責怪'},
+ 'brother-in-law':{def:'Your sister\'s husband.',zh:'姊夫／妹夫'},
+ nephew:{def:'The son of your brother or sister.',zh:'姪兒／外甥'},
+ serious:{def:'Meaning what you say; not joking.',zh:'認真的'}};
+const KEYWORDS={
+ 1:['tease','nerves','sensible','gentleman'],2:['ball','proud','pride','estate'],
+ 3:['encourage','carriage','servant','jealous'],4:['clergyman','officer','regiment','inherit'],
+ 5:['embarrassed','polite','forgive','opinion'],6:['propose','wedding','gentleman','polite'],
+ 7:['prejudice','proud','ruin','opinion'],8:['forgive','trust','inherit','debt'],
+ 9:['estate','servant','jealous','proud'],10:['debt','blame','brother-in-law','ruin'],
+ 11:['nephew','propose','jealous','polite'],12:['wedding','forgive','gentleman','serious']};
+
+/* ---------- CHARACTER DATA ---------- */
+const FAMILY=[
+ {id:'bennet',name:'Mr Bennet',skin:'#e8b98f',hair:'#b8b2a8',hairStyle:'shortGrey',cloth:'#4a4a55',type:'coat',expr:'smirk',glasses:1,bg:'#dfe6df',
+  role:'The father',tags:['#sarcastic dad','#loves Lizzy','#hides in library'],d:'Clever and funny. He teases his wife and loves Elizabeth best.',zh:'聰明幽默，喜歡逗弄太太，最疼愛伊莉莎白。'},
+ {id:'mrsb',name:'Mrs Bennet',skin:'#f0c39a',hair:'#c69a6a',hairStyle:'longCurls',cloth:'#c98a97',type:'dress',expr:'worried',cap:1,bg:'#f6e7ea',
+  role:'The mother',tags:['#anxious mum','#husband hunter','#my nerves!'],d:'Loud and nervous. Her goal in life is to marry her daughters to rich men.',zh:'大嗓門又神經緊張，人生目標就是把女兒嫁給有錢人。'},
+ {id:'jane',name:'Jane',skin:'#f3cba3',hair:'#e6c878',hairStyle:'bun',cloth:'#e6c25a',type:'dress',expr:'smile',necklace:1,bg:'#f5eccf',
+  role:'1st daughter',tags:['#kind soul','#too shy','#sees the good'],d:'The oldest and most beautiful sister. Gentle and always thinks the best of people.',zh:'最年長最美麗的姊姊，溫柔又總把人往好處想。'},
+ {id:'liz',name:'Elizabeth',skin:'#e9bd91',hair:'#4b3a2f',hairStyle:'longCurls',cloth:'#7a2e3a',type:'dress',expr:'smile',star:1,necklace:1,bg:'#f0dfe2',
+  role:'2nd daughter ★',tags:['#witty queen','#reads people','#quick to judge'],d:'Our clever, brave heroine. Sharp humour — but her first opinions can be wrong.',zh:'聰明勇敢的女主角，機智幽默，但第一印象有時是錯的。'},
+ {id:'mary',name:'Mary',skin:'#efc59a',hair:'#6b4f3a',hairStyle:'bun',cloth:'#8a6d8a',type:'dress',expr:'serious',glasses:1,bg:'#e9dfe9',
+  role:'3rd daughter',tags:['#bookworm','#piano fails','#serious one'],d:'The middle sister. Serious and bookish; loves the piano (not very well!).',zh:'排行中間，認真愛讀書，喜歡彈鋼琴（但彈得不好）。'},
+ {id:'kitty',name:'Kitty',skin:'#f0c69b',hair:'#8a5a3a',hairStyle:'bun',cloth:'#c98a6a',type:'dress',expr:'neutral',bg:'#f3e4d9',
+  role:'4th daughter',tags:['#follows Lydia','#officer fan','#easily led'],d:'Copies her younger sister Lydia and loves the army officers.',zh:'模仿妹妹莉迪亞，超愛軍官。'},
+ {id:'lydia',name:'Lydia',skin:'#f2c99e',hair:'#a8802f',hairStyle:'longCurls',cloth:'#c9a83b',type:'dress',expr:'grin',bg:'#f5efce',
+  role:'5th daughter',tags:['#wild child','#boy crazy','#no filter'],d:'The youngest — loud, silly and boy-mad. Her behaviour causes big trouble later!',zh:'最小的妹妹，吵鬧花痴，之後會惹出大麻煩！'}
+];
+const OTHERS=[
+ {id:'bingley',name:'Mr Bingley',skin:'#f0c6a0',hair:'#d8a95a',hairStyle:'shortWavy',cloth:'#5c9a8a',type:'coat',expr:'bigSmile',bg:'#dcefe8',
+  role:'Rich & friendly',tags:['#golden retriever','#loves Jane','#everyone\'s friend'],d:'A warm, cheerful, rich young man who rents Netherfield and falls for Jane.',zh:'溫暖開朗又有錢的年輕人，租下尼德斐並愛上珍。'},
+ {id:'darcy',name:'Mr Darcy',skin:'#e6b78c',hair:'#2e2a2a',hairStyle:'shortNeat',cloth:'#33456a',type:'coat',expr:'serious',star:1,bg:'#dbe1ec',
+  role:'Rich & proud ★',tags:['#tall dark broody','#pride #1','#secretly kind'],d:'Very rich, very proud — at first! Terrible first impression, but is he really so bad?',zh:'非常有錢又傲慢——起初是這樣！第一印象很差，但他真的那麼壞嗎？'},
+ {id:'wick',name:'Mr Wickham',skin:'#e9bb8f',hair:'#5a3f2a',hairStyle:'shortNeat',cloth:'#b23a3a',type:'military',expr:'charm',bg:'#f0dcdc',
+  role:'Charming officer',tags:['#too charming','#sob story','#red flag 🚩'],d:'A handsome soldier with a sad story about Darcy. Can you trust him?',zh:'英俊軍官，講了關於達西的悲慘故事。你能相信他嗎？'},
+ {id:'collins',name:'Mr Collins',skin:'#ecc39a',hair:'#7a6a55',hairStyle:'shortGrey',cloth:'#2a2a2a',type:'clergy',expr:'worried',bg:'#e6e6dc',
+  role:'The clergyman',tags:['#cringe','#will inherit','#Lady C fanboy'],d:'A silly, boring cousin who will inherit the Bennets\' house. He wants a wife.',zh:'傻氣無趣的表親，將繼承班奈特家的房子，正在找老婆。'},
+ {id:'char',name:'Charlotte',skin:'#eec39c',hair:'#7a6550',hairStyle:'bun',cloth:'#8a8a9a',type:'dress',expr:'smile',bg:'#e6e6ec',
+  role:'Lizzy\'s friend',tags:['#practical','#no romance','#realist'],d:'Elizabeth\'s sensible best friend. She marries for security, not love.',zh:'伊莉莎白理性的好友，為安穩而非愛情結婚。'},
+ {id:'lady',name:'Lady Catherine',skin:'#f0c8a2',hair:'#d8d2c8',hairStyle:'updo',cloth:'#5a4a6a',type:'dress',expr:'haughty',feather:1,jewels:1,bg:'#e6dfec',
+  role:'Darcy\'s aunt',tags:['#queen bee','#bossy','#looks down on all'],d:'A very rich, proud lady who loves giving orders. She is Mr Darcy\'s aunt.',zh:'非常有錢又高傲的貴婦，最愛發號施令，是達西的姨媽。'}
+];
+function charCard(c){
+  return`<div class="char-card">${portrait(c)}<h4>${c.name}</h4><div class="role">${c.role}</div>
+    <p style="font-size:.82rem">${c.d}</p><div class="zh" style="font-size:.8rem">${c.zh}</div>
+    <div>${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`;
+}
+document.getElementById('charFamily').innerHTML=FAMILY.map(charCard).join('');
+document.getElementById('charOthers').innerHTML=OTHERS.map(charCard).join('');
+
+/* ---------- generic matching ---------- */
+function makeMatch(namesEl,cluesEl,pairs,scoreEl,onDone){
+  let sel=null,done=0;
+  const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+  namesEl.innerHTML=shuffle(pairs).map((m,i)=>`<div class="match-item" data-k="${m.k}">${m.l}</div>`).join('');
+  cluesEl.innerHTML=shuffle(pairs).map(m=>`<div class="match-item" data-k="${m.k}">${m.r}</div>`).join('');
+  scoreEl.textContent='';
+  namesEl.querySelectorAll('.match-item').forEach(el=>el.onclick=()=>{
+    if(el.classList.contains('matched'))return;
+    namesEl.querySelectorAll('.match-item').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');sel=el;});
+  cluesEl.querySelectorAll('.match-item').forEach(el=>el.onclick=()=>{
+    if(el.classList.contains('matched')||!sel)return;
+    if(el.dataset.k===sel.dataset.k){el.classList.add('matched');sel.classList.add('matched');sel.classList.remove('selected');sel=null;done++;
+      if(done===pairs.length){scoreEl.textContent='✅ All correct!';onDone&&onDone();}}
+    else{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),400);}});
+}
+const CHAR_PAIRS=[
+ {k:'a',l:'Mrs Bennet',r:'“My nerves! I must get my girls married!”'},
+ {k:'b',l:'Mr Darcy',r:'The proud, rich man who won\'t dance with Elizabeth.'},
+ {k:'c',l:'Jane',r:'The kind, beautiful oldest sister who likes Mr Bingley.'},
+ {k:'d',l:'Lydia',r:'The wild youngest sister who loves the officers.'},
+ {k:'e',l:'Mr Collins',r:'The silly cousin who will inherit the house.'},
+ {k:'f',l:'Mr Wickham',r:'The charming officer with a story about Darcy.'}];
+function initCharMatch(){makeMatch(document.getElementById('matchNames'),document.getElementById('matchClues'),CHAR_PAIRS,document.getElementById('matchScore'),()=>award('matchmaker'));}
+function resetCharMatch(){initCharMatch();}
+initCharMatch();
+
+/* ---------- vocab ---------- */
+const WORDS=[
+ {w:'ball',e:'💃',d:'A large party where people dance.',zh:'舞會'},
+ {w:'carriage',e:'🚃',d:'A vehicle with four wheels, pulled by horses.',zh:'馬車'},
+ {w:'estate',e:'🏰',d:'A large area of land that belongs to one person.',zh:'莊園、地產'},
+ {w:'regiment',e:'🎖️',d:'A large group of soldiers who work together.',zh:'軍團'},
+ {w:'officer',e:'🪖',d:'A soldier who tells other soldiers what to do.',zh:'軍官'},
+ {w:'piano',e:'🎹',d:'A musical instrument with black and white keys.',zh:'鋼琴'},
+ {w:'card game',e:'🃏',d:'A game played with 52 cards.',zh:'紙牌遊戲'},
+ {w:'gentleman',e:'🎩',d:'A man from a rich family.',zh:'紳士；有錢人家的男子'},
+ {w:'pride',e:'😤',d:'A feeling that you are better than other people.',zh:'傲慢；自尊'},
+ {w:'prejudice',e:'⚖️',d:'Disliking a person before you really know them.',zh:'偏見'},
+ {w:'proud',e:'🦚',d:'Thinking you are better than others.',zh:'高傲的'},
+ {w:'polite',e:'🙇',d:'Acting in a nice, kind way.',zh:'有禮貌的'},
+ {w:'sensible',e:'🧠',d:'Careful; good at making decisions.',zh:'明智的；理智的'},
+ {w:'tease',e:'😜',d:'To make someone angry for fun, in a kind way.',zh:'開玩笑地逗弄'},
+ {w:'nerves',e:'😰',d:'Feelings of worry.',zh:'焦慮不安'},
+ {w:'propose',e:'💍',d:'To ask someone to marry you.',zh:'求婚'},
+ {w:'inherit',e:'📜',d:'To get money or land from someone who has died.',zh:'繼承'},
+ {w:'jealous',e:'😒',d:'Unhappy because someone you love prefers another.',zh:'嫉妒的'},
+ {w:'forgive',e:'🕊️',d:'To decide you will not be angry any more.',zh:'原諒'},
+ {w:'embarrassed',e:'😳',d:'Worried about what others think of what you did.',zh:'尷尬的'}
+];
+let flipped=new Set();
+document.getElementById('flashwrap').innerHTML=WORDS.map((x,i)=>`<div class="flip" data-i="${i}"><div class="flip-inner"><div class="flip-face flip-front"><div class="emoji">${x.e}</div><div class="word">${x.w}</div><button class="speak-btn light" onclick="event.stopPropagation();speak('${x.w}')">🔊 Say it</button></div><div class="flip-face flip-back"><div>${x.d}</div><div class="zh">👉 ${x.zh}</div></div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(el=>el.onclick=()=>{el.classList.toggle('flipped');flipped.add(el.dataset.i);if(flipped.size>=WORDS.length)award('wordsmith');});
+const MAD=[
+ {pre:'Mr Bennet likes to ',opts:['tease','inherit','propose'],a:'tease',post:' his nervous wife.'},
+ {pre:'Mrs Bennet talks about her ',opts:['nerves','carriage','regiment'],a:'nerves',post:' when she is worried.'},
+ {pre:'Mr Bingley is rich and owns a large ',opts:['piano','estate','card game'],a:'estate',post:' with lots of land.'},
+ {pre:'Everyone met at the ',opts:['ball','officer','pride'],a:'ball',post:' to dance and talk.'},
+ {pre:'Mr Darcy was so ',opts:['proud','polite','sensible'],a:'proud',post:' that he would not dance with Elizabeth.'}
+];
+document.getElementById('madlibs').innerHTML=MAD.map((m,i)=>{const opts=[...m.opts].sort(()=>Math.random()-.5);return`${m.pre}<select class="fillsel" data-a="${m.a}"><option value="">— choose —</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>${m.post}<br>`;}).join('');
+document.querySelectorAll('#madlibs select').forEach(sel=>sel.onchange=()=>{sel.className=sel.value===sel.dataset.a?'fillsel ok':'fillsel no';sel.dataset.done=sel.value===sel.dataset.a?'1':'';const d=[...document.querySelectorAll('#madlibs select')].filter(s=>s.dataset.done==='1').length;document.getElementById('madScore').textContent=d+'/'+MAD.length+' correct';if(d===MAD.length)award('madlibs');});
+
+/* ================= CHAPTER DATA ================= */
+const CHAPTERS=[
+{n:1,title:'Mrs Bennet\'s Plan',week:1,pages:'7–9',
+ sumEN:`Exciting news reaches the Bennet house: a rich young man, <strong>Mr Bingley</strong>, has rented the big house at <strong>Netherfield</strong>. <strong>Mrs Bennet</strong> is thrilled — she wants him to marry one of her five daughters! She begs her husband to visit him. <strong>Mr Bennet</strong> enjoys teasing his nervous wife and pretends he will not go, but secretly he visits anyway. Now the family must wait two weeks for a <strong>ball</strong> to meet him. Mr Bennet's favourite daughter is clever <strong>Elizabeth</strong> ("Lizzy").`,
+ sumZH:`班奈特家傳來令人興奮的消息：有錢的年輕人賓利先生租下了尼德斐大宅。班奈特太太超級開心，想讓他娶自己五個女兒中的一個！她哀求丈夫去拜訪。班奈特先生喜歡逗弄神經緊張的太太，假裝不肯去，卻偷偷去了。全家要再等兩星期，才能在舞會上見到他。班奈特先生最疼愛聰明的伊莉莎白（「莉琪」）。`,
+ actTitle:'💬 Game: Finish the conversation',
+ actInstr:{en:'Mr and Mrs Bennet are talking. Choose the word for each gap — watch Mr Bennet gently tease his wife!',zh:'班奈特夫婦在對話。為每個空格選字，留意班奈特先生怎樣調侃太太！'},
+ activity:{type:'fill',lines:[
+   {who:'Mrs Bennet',side:'left',pre:'“A rich young man has rented Netherfield! You must ',opts:['visit','tease','forgive'],a:'visit',post:' him at once!”'},
+   {who:'Mr Bennet',side:'right',pre:'“There is no need for that,” he said, ',opts:['teasing','crying','dancing'],a:'teasing',post:' his wife with a smile.'},
+   {who:'Mrs Bennet',side:'left',pre:'“Oh! You do not care about my poor ',opts:['nerves','carriage','estate'],a:'nerves',post:'!”'},
+   {who:'Mr Bennet',side:'right',pre:'“Our girls are all silly, but Lizzy is the most ',opts:['sensible','proud','jealous'],a:'sensible',post:' of them.”'}]},
+ quiz:[
+   {q:'Who has rented the big house at Netherfield?',o:['Mr Darcy','Mr Bingley','Mr Wickham'],a:1,fb:'Mr Bingley, a rich young man, rents Netherfield.'},
+   {q:'What does Mrs Bennet want Mr Bennet to do?',o:['Visit Mr Bingley','Sell the house','Learn the piano'],a:0,fb:'She wants him to visit Bingley so a daughter can marry him.'},
+   {q:'Which daughter is Mr Bennet\'s favourite?',o:['Jane','Lydia','Elizabeth (Lizzy)'],a:2,fb:'He says Lizzy is the most sensible and clever.'},
+   {q:'How does Mr Bennet treat his wife here?',o:['He teases her','He shouts at her','He ignores her'],a:0,fb:'He gently teases her — his sense of humour.'}],
+ disEN:`“Mrs Bennet only thinks about marriage and money. Is she a bad mother, or just trying to protect her daughters? What would you do in the 1800s?”`,
+ disZH:`班奈特太太滿腦子只想婚姻和金錢。她是壞媽媽，還是只想保護女兒？如果你活在1800年代，你會怎麼做？`},
+
+{n:2,title:'The Meryton Ball',week:2,pages:'10–11',
+ sumEN:`At last — the <strong>ball</strong>! Friendly <strong>Mr Bingley</strong> loves dancing and quickly likes gentle, beautiful <strong>Jane</strong>. But his rich friend <strong>Mr Darcy</strong> is <em>proud</em>. He dances only with Bingley's sisters and thinks he is better than everyone. When Bingley suggests he dance with <strong>Elizabeth</strong>, Darcy says loudly that she is "not beautiful enough" for him — and Elizabeth <em>hears every word</em>. Her <strong>prejudice</strong> against Darcy begins.`,
+ sumZH:`舞會終於來了！友善的賓利先生熱愛跳舞，很快喜歡上溫柔美麗的珍。但他有錢的朋友達西卻很傲慢，只跟賓利的姊妹跳舞。當賓利提議他邀伊莉莎白跳舞，達西大聲說她「不夠漂亮」配不上他——這句話伊莉莎白全都聽見了。她對達西的偏見開始了。`,
+ actTitle:'💃 Interactive Ballroom — read their thoughts',
+ actInstr:{en:'Tap each person at the ball to hear what they are really thinking!',zh:'點舞會上的每個人，聽聽他們心裡真正在想甚麼！'},
+ activity:{type:'clickScene',scene:'ball',items:[
+   {n:'Bingley',col:'#5c9a8a',x:20,y:34,t:'“Miss Jane Bennet is the most beautiful woman I have ever seen! I hope I can dance with her all night.” 😍'},
+   {n:'Jane',col:'#b8893b',x:40,y:60,t:'“Mr Bingley is so kind… but I must not show my feelings too much.” 😊'},
+   {n:'Darcy',col:'#33456a',x:63,y:30,t:'“There is not one woman here worth dancing with. Elizabeth is only <em>quite</em> pretty — not beautiful enough for me.” 😤'},
+   {n:'Elizabeth',col:'#7a2e3a',x:76,y:60,t:'“Did that proud man just insult me? Fine! I will happily <em>never</em> dance with him.” 😏'},
+   {n:'Mrs Bennet',col:'#c98a97',x:50,y:82,t:'“A rich man for my Jane! Oh, what a wonderful evening!” 🥳'}]},
+ quiz:[
+   {q:'Who does Mr Bingley like at the ball?',o:['Elizabeth','Jane','Lydia'],a:1,fb:'Bingley quickly likes the beautiful, gentle Jane.'},
+   {q:'Why does Elizabeth dislike Mr Darcy?',o:['He is poor','He says she is not beautiful enough to dance with','He steps on her foot'],a:1,fb:'His rude comment — which she overhears — starts her prejudice.'},
+   {q:'What word best describes Mr Darcy at the ball?',o:['Proud','Shy','Poor'],a:0,fb:'Everyone agrees he is the proudest man in the room.'},
+   {q:'Who does Mr Darcy dance with?',o:['Elizabeth','Only Bingley\'s sisters','Nobody'],a:1,fb:'He dances only with Bingley\'s sisters — more proof of his pride.'}],
+ disEN:`“You are Elizabeth. Write a short, funny post to complain about Mr Darcy after the ball — like a message to your best friend. Use 2 new words.”`,
+ disZH:`假設你是伊莉莎白，舞會後寫一則簡短幽默的貼文吐槽達西，像傳訊息給好友。用上兩個生字。`},
+
+{n:3,title:'Advice from a Friend',week:3,pages:'15–21',
+ sumEN:`<strong>Charlotte Lucas</strong> gives Elizabeth some advice: gentle <strong>Jane</strong> should show <strong>Bingley</strong> her feelings more, or she may lose him. At a party, <strong>Elizabeth</strong> refuses to dance with <strong>Darcy</strong> — but Darcy secretly admits he admires her clever eyes! Then Jane is invited to dine at Netherfield. Mrs Bennet cleverly sends her on horseback so the rain will force her to stay — but Jane gets wet and falls <em>ill</em>. Loyal Elizabeth walks <strong>three muddy miles</strong> to care for her. Bingley's sisters laugh at her dirty dress, but Darcy notices her healthy, pretty glow.`,
+ sumZH:`夏綠蒂・盧卡斯給伊莉莎白建議：溫柔的珍應該多向賓利表達感情，否則可能失去他。派對上，伊莉莎白拒絕與達西跳舞——但達西私下承認欣賞她聰慧的眼睛！之後珍受邀到尼德斐吃飯，班奈特太太故意讓她騎馬去，好讓下雨時她要留宿，結果珍淋濕病倒了。忠誠的伊莉莎白走了三英里泥路去照顧她。賓利的姊妹嘲笑她的髒裙子，達西卻注意到她健康紅潤的模樣。`,
+ actTitle:'🔢 Put the story in order',
+ actInstr:{en:'Click the events in the order they happened in the chapter. Get all 5 in order!',zh:'依故事發生的順序點選事件，全部排對！'},
+ activity:{type:'sequence',steps:[
+   'Charlotte tells Elizabeth that Jane should show Bingley her feelings.',
+   'At the party, Elizabeth refuses to dance with Mr Darcy.',
+   'Jane is invited to Netherfield and rides there on horseback.',
+   'Jane gets caught in the rain and becomes ill.',
+   'Elizabeth walks three miles to look after Jane.']},
+ quiz:[
+   {q:'What advice does Charlotte give about Jane?',o:['Jane should show Bingley her feelings','Jane should marry Mr Collins','Jane should move to London'],a:0,fb:'Charlotte warns that a shy Jane might lose Bingley.'},
+   {q:'Why does Mrs Bennet send Jane by horse, not carriage?',o:['The carriage is broken','So the rain will make Jane stay the night','Jane loves horses'],a:1,fb:'A sneaky plan — rain forces Jane to stay at Netherfield.'},
+   {q:'What does Elizabeth do when Jane is ill?',o:['She sends a letter','She walks three miles to nurse her','She stays home'],a:1,fb:'Loyal Elizabeth walks three muddy miles to care for Jane.'},
+   {q:'What does Darcy secretly admire about Elizabeth?',o:['Her fine eyes','Her singing','Her money'],a:0,fb:'He admits he likes her clever, beautiful eyes.'}],
+ disEN:`“Elizabeth walked 3 miles in the mud for her sister. What is the kindest thing you would do for a brother, sister or best friend?”`,
+ disZH:`伊莉莎白為姊姊走了三英里泥路。你願意為兄弟姊妹或好友做的最貼心的事是甚麼？`},
+
+{n:4,title:'A Clergyman and an Officer',week:4,pages:'22–28',
+ sumEN:`Two new men arrive. First, <strong>Mr Collins</strong> — the pompous cousin who will one day <em>inherit</em> the Bennets' home. He is a clergyman who serves the grand <strong>Lady Catherine</strong>, and he is hunting for a wife. Then the sisters meet a charming officer, <strong>Mr Wickham</strong>. Wickham tells Elizabeth a sad story: he says Darcy's late father promised him money and a good job, but jealous Darcy cruelly took it all away. Elizabeth believes him — and her <strong>prejudice</strong> against Darcy grows even stronger.`,
+ sumZH:`兩位新人物登場。首先是柯林斯先生——愛炫耀的表親，日後將繼承班奈特家的房子。他是牧師，服侍高貴的凱瑟琳夫人，正在找老婆。接著姊妹們遇見迷人的軍官韋克翰。韋克翰向伊莉莎白訴苦：他說達西的亡父曾答應給他金錢和好職位，但嫉妒的達西狠心奪走一切。伊莉莎白相信了他，對達西的偏見更深了。`,
+ actTitle:'🚩 The Truth Meter — do you believe Wickham?',
+ actInstr:{en:'Wickham says Darcy cheated him. How much do you believe his story? Move the meter, then reveal.',zh:'韋克翰說達西騙了他。你相信他的說法嗎？拉動量表，再揭曉。'},
+ activity:{type:'truth',claim:'“Darcy cruelly took away the money and job that his father promised me,” says Mr Wickham.',
+   prompt:'How much do you believe Wickham right now?',left:'🚩 A total lie',right:'✅ Completely true',
+   reveal:`In the book, Elizabeth believed Wickham <em>completely</em> — and it made her hate Darcy even more. But a smart reader stays careful! Keep your rating… and check it again after <strong>Chapter 8</strong>. 🕵️`},
+ quiz:[
+   {q:'Who is Mr Collins?',o:['A rich duke','The cousin who will inherit the Bennets\' house','Bingley\'s brother'],a:1,fb:'Collins is the clergyman cousin who will inherit Longbourn.'},
+   {q:'Which grand lady does Mr Collins serve?',o:['Lady Catherine','Mrs Bennet','Miss Bingley'],a:0,fb:'He constantly praises Lady Catherine de Bourgh.'},
+   {q:'What does Wickham say Darcy did to him?',o:['Stole his horse','Unfairly denied him money and a job','Insulted his mother'],a:1,fb:'He claims Darcy took away what his father promised.'},
+   {q:'How does Wickham\'s story change Elizabeth\'s view of Darcy?',o:['She likes Darcy more','She dislikes and distrusts Darcy more','It changes nothing'],a:1,fb:'Her prejudice against Darcy grows stronger.'}],
+ disEN:`“Wickham is charming and tells a sad story. In real life, how can you tell if someone charming is telling the truth?”`,
+ disZH:`韋克翰迷人又會訴苦。在現實中，你怎樣判斷一個迷人的人是否說真話？`},
+
+{n:5,title:'The Netherfield Ball',week:5,pages:'29–33',
+ sumEN:`At the Netherfield ball, Elizabeth looks for Wickham — but he stays away (she blames Darcy). She is stuck dancing with clumsy <strong>Mr Collins</strong>, then dances with <strong>Darcy</strong>, and they have a sharp, clever conversation about pride and forgiveness. Mr Collins embarrasses her by pushing himself on Darcy; Mrs Bennet talks too loudly about Jane and Bingley; and Mary sings badly. Elizabeth is embarrassed by her whole family. Soon after, <strong>Bingley suddenly leaves for London</strong>.`,
+ sumZH:`尼德斐舞會上，伊莉莎白找韋克翰，他卻沒來（她怪達西）。她被迫和笨拙的柯林斯跳舞，接著與達西共舞，兩人就傲慢與寬恕展開機智的對話。柯林斯硬要攀談達西讓她尷尬；班奈特太太大聲談論珍和賓利；瑪麗又唱得很難聽。伊莉莎白被全家弄得很尷尬。不久，賓利突然去了倫敦。`,
+ actTitle:'🕺 You are Elizabeth — choose your reply',
+ actInstr:{en:'You are dancing with the silent, proud Mr Darcy. What do you say? Try each choice!',zh:'你正與沉默高傲的達西共舞，你會說甚麼？試試每個選擇！'},
+ activity:{type:'branch',prompt:'Darcy is silent as you dance. You decide to…',options:[
+   {text:'Stay polite and say nothing.',out:'Safe — but boring! Darcy stays silent too, and the dance feels cold. Elizabeth wanted more.'},
+   {text:'Tease him cleverly about his pride.',best:1,out:'💃 Perfect Lizzy! Your sharp wit makes Darcy notice how clever you are — even while you argue.'},
+   {text:'Ask him directly about Mr Wickham.',out:'Bold! Darcy\'s face turns cold and he goes quiet. The dance ends in an awkward silence. (Close to the real book!)'}]},
+ quiz:[
+   {q:'Why is Mr Wickham NOT at the Netherfield ball?',o:['He is ill','He stays away to avoid Mr Darcy','He was not invited by Jane'],a:1,fb:'Elizabeth believes Darcy is the reason Wickham keeps away.'},
+   {q:'Who is Elizabeth embarrassed to dance with first?',o:['Mr Collins','Mr Bingley','Colonel Fitzwilliam'],a:0,fb:'Clumsy Mr Collins is a poor dancer.'},
+   {q:'What do Darcy and Elizabeth argue about while dancing?',o:['Money','Pride, prejudice and forgiveness','The weather only'],a:1,fb:'Their clever talk circles pride and forgiveness.'},
+   {q:'What happens soon after the ball?',o:['Mr Bingley leaves for London','Darcy proposes','Jane gets married'],a:0,fb:'Bingley suddenly departs — bad news for Jane.'}],
+ disEN:`“Elizabeth felt embarrassed by her own family in public. Is it fair to feel embarrassed by your family? Why or why not?”`,
+ disZH:`伊莉莎白在公開場合被家人弄得尷尬。因家人而尷尬公平嗎？為甚麼？`},
+
+{n:6,title:'Mr Collins Proposes',week:6,pages:'34–38',
+ sumEN:`<strong>Mr Collins</strong> proposes marriage to Elizabeth in a silly, businesslike speech — he barely mentions love! Elizabeth firmly says <strong>NO</strong>, though he can hardly believe it. Mrs Bennet is furious, but Mr Bennet supports Lizzy. Soon after, Collins proposes to Elizabeth's sensible friend <strong>Charlotte Lucas</strong> — and she <em>accepts</em>. Not for love, but for a safe home and security. Elizabeth is shocked, but slowly understands her friend's choice. Meanwhile, Bingley and his sisters stay away in London.`,
+ sumZH:`柯林斯用一段傻氣又像談生意的話向伊莉莎白求婚——幾乎不提愛情！伊莉莎白堅定拒絕，他卻難以置信。班奈特太太大怒，班奈特先生卻支持莉琪。不久，柯林斯向伊莉莎白理性的好友夏綠蒂求婚，夏綠蒂答應了——不是為愛情，而是為了安穩的家和保障。伊莉莎白震驚，但漸漸理解好友的選擇。與此同時，賓利一家留在倫敦沒回來。`,
+ actTitle:'💍 Decision: Should Elizabeth say yes?',
+ actInstr:{en:'Mr Collins is rich enough and will inherit your home. In the 1800s, what do you choose?',zh:'柯林斯夠有錢，還會繼承你的家。在1800年代，你會怎麼選？'},
+ activity:{type:'branch',prompt:'Mr Collins proposes. Do you accept for safety, or refuse and wait for love?',options:[
+   {text:'Say YES — marry for a safe home.',out:'The "sensible" 1800s choice — a home forever, but a dull life with a silly man. This is exactly what Charlotte chooses!'},
+   {text:'Say NO — refuse and wait for love.',best:1,out:'💪 Brave! Refusing a secure marriage was risky and unusual for a woman then. Elizabeth chooses self-respect over money.'}]},
+ quiz:[
+   {q:'What does Mr Collins ask Elizabeth?',o:['To dance','To marry him','To move away'],a:1,fb:'He proposes marriage in a very unromantic way.'},
+   {q:'What is Elizabeth\'s answer?',o:['Yes','No','Maybe later'],a:1,fb:'She firmly refuses him.'},
+   {q:'Who agrees to marry Mr Collins instead?',o:['Charlotte Lucas','Jane','Lydia'],a:0,fb:'Sensible Charlotte accepts him.'},
+   {q:'Why does Charlotte marry Mr Collins?',o:['She loves him deeply','For a safe home and security','Her parents forced her'],a:1,fb:'She marries for security, not love.'}],
+ disEN:`“Charlotte married for security, not love. Elizabeth married for love. Who made the smarter choice for the 1800s — and for today?”`,
+ disZH:`夏綠蒂為保障而婚，伊莉莎白為愛而婚。在1800年代——以及今天——誰的選擇更聰明？`},
+
+{n:7,title:'Elizabeth Blames Mr Darcy',week:7,pages:'39–45',
+ sumEN:`Elizabeth visits Charlotte's new home in Kent, where she meets the proud <strong>Lady Catherine</strong> and sees <strong>Darcy</strong> again. From Darcy's cousin, she learns that Darcy proudly split up a friend from a girl — and realises he means <strong>Bingley and Jane</strong>! Then Darcy shocks her: he suddenly <strong>proposes marriage</strong> — but insults her "low" family while doing it. Furious, Elizabeth refuses him, blaming him for ruining Jane's happiness and for cheating Wickham. "You are the last man I could ever marry," she says.`,
+ sumZH:`伊莉莎白到肯特郡拜訪夏綠蒂的新家，遇見高傲的凱瑟琳夫人，又再見到達西。從達西的表弟口中，她得知達西曾傲慢地拆散一對朋友和女孩，並發現他指的是賓利和珍！接著達西震撼地突然求婚——卻在求婚時侮辱她「低微」的家庭。伊莉莎白怒火中燒，拒絕了他，怪他毀了珍的幸福、又欺負韋克翰。她說：「你是我這輩子最不可能嫁的人。」`,
+ actTitle:'💥 The Angry Proposal — match the words to the meaning',
+ actInstr:{en:'Read between the lines! Match each line from the big argument to what the person really means.',zh:'讀出言外之意！把爭吵中的每句話配對到真正的意思。'},
+ activity:{type:'match',leftLabel:'What they SAY',rightLabel:'What it MEANS',pairs:[
+   {k:'a',l:'Darcy: “Your family is not good enough for me.”',r:'His PRIDE insults Elizabeth\'s family, even as he proposes.'},
+   {k:'b',l:'Elizabeth: “You ruined my sister Jane\'s happiness.”',r:'She blames him for separating Jane and Bingley.'},
+   {k:'c',l:'Elizabeth: “You destroyed Mr Wickham\'s future.”',r:'Her PREJUDICE — she still believes Wickham\'s lie.'},
+   {k:'d',l:'Elizabeth: “You are the last man I could marry.”',r:'Her angriest, sharpest refusal of all.'}]},
+ quiz:[
+   {q:'Where does Elizabeth meet Lady Catherine?',o:['In London','At Rosings, near Charlotte\'s home in Kent','At Pemberley'],a:1,fb:'Lady Catherine lives near Charlotte and Mr Collins.'},
+   {q:'What does Elizabeth learn Darcy did to Bingley?',o:['Lent him money','Advised him to stay away from Jane','Taught him to dance'],a:1,fb:'Darcy helped separate Bingley from Jane.'},
+   {q:'What does Darcy surprise Elizabeth with?',o:['A gift','A marriage proposal','A letter of apology'],a:1,fb:'He suddenly proposes — badly!'},
+   {q:'Why does Elizabeth refuse Darcy?',o:['He insulted her family and (she believes) hurt Jane and Wickham','He is too poor','He cannot dance'],a:0,fb:'Pride meets prejudice — she angrily says no.'}],
+ disEN:`“Darcy proposes but insults Elizabeth's family at the same time. What is the WORST way you can imagine someone asking a big question? Rewrite his proposal to be kinder.”`,
+ disZH:`達西求婚時同時侮辱她的家庭。你能想到最糟糕的求婚方式是甚麼？把他的求婚改寫得更貼心。`},
+
+{n:8,title:'Mr Darcy\'s Letter',week:8,pages:'46–49',
+ sumEN:`The next day, Darcy hands Elizabeth a <strong>letter</strong> — and it changes everything. He explains the <em>truth</em>: he separated Bingley and Jane because he honestly thought Jane did not love Bingley. And the real story of <strong>Wickham</strong> is shocking: Darcy actually gave Wickham £3,000, which Wickham wasted — and Wickham even tried to run away with Darcy's 15-year-old sister, Georgiana, to steal her fortune! Elizabeth reads it again and again. Slowly she sees the truth: her <strong>prejudice</strong> made her believe a liar. "I have been so blind," she thinks.`,
+ sumZH:`第二天，達西把一封信交給伊莉莎白——一切都改變了。他說出真相：他拆散賓利和珍，是因為他真心以為珍並不愛賓利。而韋克翰的真實故事令人震驚：達西其實給了韋克翰三千英鎊，被他揮霍一空；韋克翰甚至企圖拐走達西十五歲的妹妹喬治安娜，好騙取她的財產！伊莉莎白反覆讀信，慢慢看清真相：她的偏見讓她相信了一個騙子。她想：「我一直好盲目。」`,
+ actTitle:'✉️ Decode Mr Darcy\'s letter',
+ actInstr:{en:'Tap each underlined part of the letter to unlock the hidden truth behind it.',zh:'點信中每個劃線的部分，解鎖背後隱藏的真相。'},
+ activity:{type:'clickList',intro:'<em>Dear Miss Elizabeth Bennet,</em> — tap the clues to reveal the truth:',items:[
+   {phrase:'About your sister Jane…',reveal:'Darcy separated Jane and Bingley — but he honestly believed Jane did not show any love for Bingley. He was trying to protect his friend.'},
+   {phrase:'The truth about Mr Wickham…',reveal:'Darcy DID give Wickham £3,000 as his father wished. Wickham wasted it all, then lied and asked for more.'},
+   {phrase:'Wickham and my young sister…',reveal:'😱 Wickham secretly tried to run away with Darcy\'s 15-year-old sister Georgiana — to steal her £30,000 fortune!'},
+   {phrase:'Please forgive me.',reveal:'Elizabeth reads the letter again and again… and realises her prejudice made her believe a charming liar. 😳'}]},
+ quiz:[
+   {q:'How much money did Darcy actually give Wickham?',o:['Nothing','£3,000 (which Wickham wasted)','£30,000'],a:1,fb:'Darcy paid him — Wickham wasted it and lied.'},
+   {q:'What terrible thing did Wickham try to do to Darcy\'s sister?',o:['Run away with 15-year-old Georgiana for her money','Teach her the piano','Nothing at all'],a:0,fb:'He tried to elope with young Georgiana to steal her fortune.'},
+   {q:'Why did Darcy separate Bingley and Jane?',o:['He hated Jane','He thought Jane did not really love Bingley','He wanted Bingley for himself'],a:1,fb:'He believed Jane showed no love — a genuine mistake.'},
+   {q:'How does Elizabeth feel after reading the letter?',o:['Proud','Ashamed — she realises her prejudice was wrong','Angry at Jane'],a:1,fb:'The turning point: she sees she misjudged Darcy.'}],
+ disEN:`“Elizabeth realises her first impression of BOTH Darcy and Wickham was totally wrong. Write about a time your first impression of someone turned out to be wrong.”`,
+ disZH:`伊莉莎白發現自己對達西和韋克翰的第一印象都完全錯了。寫一次你對某人的第一印象後來證明是錯的經歷。`},
+
+{n:9,title:'A Visit to Pemberley',week:9,pages:'50–55',
+ sumEN:`On a trip with her kind aunt and uncle, Elizabeth visits Derbyshire — and sees <strong>Pemberley</strong>, Darcy's beautiful home. The servants there all praise him as the kindest, most generous master they know. Then Darcy himself appears — and he is warm, polite and friendly, a totally changed man! He even introduces his shy, sweet sister <strong>Georgiana</strong>. Elizabeth's feelings are changing fast… until two letters arrive with <strong>shocking news</strong>: her youngest sister <strong>Lydia has run away with Wickham!</strong>`,
+ sumZH:`伊莉莎白與慈祥的舅父母旅行到德比郡，看見達西美麗的莊園彭伯利。那裡的僕人都稱讚他是最仁慈、最慷慨的主人。接著達西本人出現——他溫暖有禮又友善，完全變了個人！他甚至介紹害羞可愛的妹妹喬治安娜。伊莉莎白的感情正迅速改變……直到兩封信帶來震驚消息：她最小的妹妹莉迪亞跟韋克翰私奔了！`,
+ actTitle:'🏰 The Darcy-o-Meter — has he changed?',
+ actInstr:{en:'At Pemberley, everyone says Darcy is kind and generous. Do you think he has really changed? Move the meter, then reveal.',zh:'在彭伯利，大家都說達西仁慈慷慨。你認為他真的變了嗎？拉動量表，再揭曉。'},
+ activity:{type:'truth',claim:'“Mr Darcy is the kindest, most generous master we know,” say the servants at Pemberley.',
+   prompt:'Do you think Darcy has truly changed?',left:'😤 Still proud',right:'😇 Truly kind',
+   reveal:`Elizabeth sees a warm, polite, generous Darcy and meets his gentle sister. Her feelings change fast! Maybe he was always kind underneath — his "pride" was really shyness. Then shocking news about <strong>Lydia</strong> arrives… 😱`},
+ quiz:[
+   {q:'Whose home does Elizabeth visit in Derbyshire?',o:['Mr Bingley\'s','Mr Darcy\'s home, Pemberley','Lady Catherine\'s'],a:1,fb:'She tours the beautiful Pemberley estate.'},
+   {q:'What do Darcy\'s servants say about him?',o:['He is a kind, generous master','He is cruel','He is lazy'],a:0,fb:'Their praise surprises Elizabeth.'},
+   {q:'How does Darcy behave when he meets Elizabeth at Pemberley?',o:['Cold and rude','Warm, polite and friendly','He ignores her'],a:1,fb:'He seems like a changed man.'},
+   {q:'What shocking news arrives about Lydia?',o:['She has run away with Mr Wickham','She has won money','She is ill'],a:0,fb:'Lydia has eloped with Wickham — a family disaster.'}],
+ disEN:`“At Pemberley, Elizabeth sees a completely different Darcy. Do people really change — or do we just get to know them better? What do you think?”`,
+ disZH:`在彭伯利，伊莉莎白看到完全不同的達西。人真的會改變，還是我們只是更了解他們？你怎麼看？`},
+
+{n:10,title:'Painful News',week:10,pages:'56–61',
+ sumEN:`The Bennet family is in a panic: <strong>Lydia has run away with Wickham</strong>, and if they do not marry, the family's good name will be ruined forever. Mr Bennet and Mr Gardiner search London but cannot find them. Then, quietly and secretly, <strong>Mr Darcy</strong> finds the couple himself. He pays all of Wickham's debts and gives him money so that Wickham will marry Lydia — saving the whole Bennet family. And he does it all in <em>secret</em>, wanting no thanks at all.`,
+ sumZH:`班奈特一家陷入恐慌：莉迪亞跟韋克翰私奔了，如果他們不結婚，全家的名譽將永遠毀掉。班奈特先生和嘉丁納先生在倫敦四處尋找，卻找不到。這時，達西悄悄地、私下親自找到了他們。他替韋克翰還清所有債務，還給他錢，好讓韋克翰娶莉迪亞——拯救了整個班奈特家。而這一切他都偷偷去做，完全不求任何感謝。`,
+ actTitle:'🕵️ Follow Darcy\'s secret rescue',
+ actInstr:{en:'Click the events in the right order to trace how Darcy quietly saved the family.',zh:'按正確順序點選事件，追蹤達西如何默默拯救這個家庭。'},
+ activity:{type:'sequence',steps:[
+   'Lydia runs away with Wickham, and the family panics.',
+   'Mr Bennet and Mr Gardiner search London but cannot find them.',
+   'Secretly, Mr Darcy finds Lydia and Wickham himself.',
+   'Darcy pays Wickham\'s debts and gives him money.',
+   'Wickham agrees to marry Lydia, saving the family\'s good name.']},
+ quiz:[
+   {q:'What has Lydia done?',o:['Run away with Mr Wickham','Married Mr Collins','Moved to Pemberley'],a:0,fb:'Her elopement threatens the family\'s reputation.'},
+   {q:'Who secretly finds Lydia and Wickham?',o:['Mr Bennet','Mr Darcy','Mr Bingley'],a:1,fb:'Darcy quietly does what no one else can.'},
+   {q:'What does Darcy do to fix the problem?',o:['Pays Wickham\'s debts and pays him to marry Lydia','Sends Lydia away','Fights Wickham'],a:0,fb:'He spends his own money to save the Bennets.'},
+   {q:'Why does Darcy keep his help a secret?',o:['He is ashamed','He wants no thanks or praise','He is hiding from the law'],a:1,fb:'He acts kindly and quietly, expecting nothing.'}],
+ disEN:`“Darcy secretly did a huge kind act and wanted no thanks. Is it better to do good quietly, or to let people know? Why?”`,
+ disZH:`達西偷偷做了一件大善事，卻不求感謝。默默行善好，還是讓別人知道好？為甚麼？`},
+
+{n:11,title:'Mr Bingley Proposes',week:11,pages:'62–66',
+ sumEN:`Good news at last! <strong>Bingley</strong> returns to Netherfield — with Darcy — and soon happily <strong>proposes to Jane</strong>. She says yes! But then the proud <strong>Lady Catherine</strong> storms in to bully Elizabeth. She has heard a rumour that Elizabeth might marry Darcy, and she <em>orders</em> Elizabeth to promise she never will. Calm and brave, Elizabeth <strong>refuses to promise anything</strong>. Little does she know — her courage actually gives Darcy real hope that she might say yes.`,
+ sumZH:`終於有好消息！賓利回到尼德斐——還帶著達西——很快就開心地向珍求婚，珍答應了！但接著高傲的凱瑟琳夫人氣沖沖地來欺負伊莉莎白。她聽到伊莉莎白可能嫁給達西的傳聞，命令伊莉莎白保證絕不嫁他。伊莉莎白冷靜又勇敢，拒絕作任何保證。她並不知道——她的勇氣其實讓達西重燃希望，覺得她可能會答應。`,
+ actTitle:'👑 Stand up to Lady Catherine',
+ actInstr:{en:'Lady Catherine orders you to promise you will NEVER marry Darcy. You are Elizabeth — what do you do?',zh:'凱瑟琳夫人命令你保證絕不嫁達西。你是伊莉莎白，你會怎麼做？'},
+ activity:{type:'branch',prompt:'“Promise me you will never marry my nephew!” demands Lady Catherine. You…',options:[
+   {text:'Promise, because you are afraid of her.',out:'You would lose your chance at happiness just to please a bully. That is not our Lizzy!'},
+   {text:'Calmly refuse to promise anything.',best:1,out:'👑 Yes! Elizabeth politely but firmly refuses. Her courage actually gives Darcy hope that she might say yes!'},
+   {text:'Shout at her angrily and storm off.',out:'Tempting! But Elizabeth stays calm and dignified — which is even more powerful than shouting.'}]},
+ quiz:[
+   {q:'What happy question does Mr Bingley ask Jane?',o:['To marry him','To move to London','To sing for him'],a:0,fb:'Bingley proposes and Jane happily accepts.'},
+   {q:'Who comes to warn Elizabeth to stay away from Darcy?',o:['Miss Bingley','Lady Catherine','Charlotte'],a:1,fb:'The proud Lady Catherine tries to bully her.'},
+   {q:'What does Lady Catherine demand?',o:['Money','That Elizabeth promise never to marry Darcy','That Elizabeth leave the country'],a:1,fb:'She orders Elizabeth to give up Darcy.'},
+   {q:'Does Elizabeth make the promise?',o:['Yes, at once','No, she refuses','She runs away'],a:1,fb:'Brave Elizabeth refuses to promise anything.'}],
+ disEN:`“Lady Catherine tried to bully Elizabeth, but Elizabeth stayed calm. What is the best way to deal with someone who tries to control or bully you?”`,
+ disZH:`凱瑟琳夫人想欺壓伊莉莎白，伊莉莎白卻保持冷靜。面對想控制或欺負你的人，最好的應對方式是甚麼？`},
+
+{n:12,title:'Two Weddings',week:12,pages:'67–69',
+ sumEN:`On a walk together, <strong>Darcy</strong> gently proposes to Elizabeth <em>again</em> — and this time, with her pride and prejudice gone, she happily says <strong>YES</strong>! She now sees the kind, generous man he truly is, and she loves him. There are <strong>two weddings</strong> on the same day: Jane marries Bingley, and Elizabeth marries Darcy. Both couples live happily. Pride and prejudice have both been cured — and Elizabeth and Darcy find true, lasting love at Pemberley. 🌹`,
+ sumZH:`在一次散步中，達西溫柔地再次向伊莉莎白求婚——這一次，她的傲慢與偏見都消失了，她開心地答應了！她終於看見他真正仁慈慷慨的一面，並愛上了他。同一天舉行了兩場婚禮：珍嫁給賓利，伊莉莎白嫁給達西。兩對佳偶都幸福美滿。傲慢與偏見都被治好了——伊莉莎白和達西在彭伯利找到了真摯長久的愛。🌹`,
+ actTitle:'🎨 Design your own happy-ending comic',
+ actInstr:{en:'Create a 4-panel comic of the ending! Pick a scene and a character for each panel, and write your own modern speech bubble.',zh:'製作四格漫畫版的結局！為每格選一個場景和角色，並寫上你自己的現代對白。'},
+ activity:{type:'comic'},
+ quiz:[
+   {q:'What does Darcy do on the walk with Elizabeth?',o:['Proposes again (and she says yes)','Says goodbye forever','Asks for money'],a:0,fb:'His second proposal succeeds!'},
+   {q:'How has Elizabeth\'s opinion of Darcy changed?',o:['She now loves and respects him','She hates him more','It has not changed'],a:0,fb:'Her prejudice is gone; she loves him.'},
+   {q:'How many weddings happen?',o:['One','Two (Jane & Bingley, Elizabeth & Darcy)','Three'],a:1,fb:'Two happy weddings on the same day.'},
+   {q:'What is the story\'s big lesson?',o:['Money is everything','Don\'t judge people by first impressions','Never get married'],a:1,fb:'Pride and prejudice can both be overcome.'}],
+ disEN:`“At the start, Elizabeth said Darcy was the 'last man' she could marry — and now she loves him! What do you think is the main lesson of Pride and Prejudice?”`,
+ disZH:`故事開頭，伊莉莎白說達西是她「最不可能嫁」的人——如今卻愛上了他！你認為《傲慢與偏見》最主要的教訓是甚麼？`}
+];
+
+/* ---------- render chapters ---------- */
+function chapterHTML(c){
+  const n=c.n;
+  return`<section class="page" id="ch${n}">
+    <h2>${CIRC[n-1]} Chapter ${n} — ${c.title}</h2>
+    <span class="pill">⏱️ Week ${c.week}</span> <span class="pill">📄 Book pages ${c.pages}</span>
+    <div class="chap-banner">${chapterArt(n)}</div>
+    <div class="card"><h3>📝 What happens</h3><p>${c.sumEN}</p><div class="zh"><p>${c.sumZH}</p></div></div>
+    <div class="card tinted"><h3>🔑 Key words — tap 🔊 to hear it</h3>
+      <p class="zh">重點生字——按 🔊 聽發音。</p>
+      <div class="kw-strip">${(KEYWORDS[n]||[]).map(w=>{const g=GLOSS[w]||{def:'',zh:''};return`<span class="kw-chip"><button class="speak-btn" onclick="speak('${w}')">🔊</button><span><b>${w}</b> — ${g.def}<span class="zh-inline"> 👉 ${g.zh}</span></span></span>`;}).join('')}</div></div>
+    <div class="card" id="actcard${n}"><h3>${c.actTitle} <span class="act-done-tag">✓ done</span></h3>
+      <p>${c.actInstr.en}</p><div class="zh"><p>${c.actInstr.zh}</p></div>
+      <div id="act${n}"></div></div>
+    <div class="card"><h3>🧠 Quick Quiz</h3><div class="quiz" id="quiz${n}"></div><div class="prog-line"><div class="p" id="quiz${n}Prog"></div></div></div>
+    <div class="card tinted"><h3>📊 Update your Prejudice Tracker</h3>
+      <p>After Chapter ${n}, how much do you like <strong>Mr Darcy</strong> now?</p>
+      <div class="tracker-box"><div class="tracker-val"><span id="pv${n}">50</span><span style="font-size:1rem">/100</span></div>
+      <input type="range" min="0" max="100" value="50" id="slider${n}" oninput="setPrej(${n},this.value)">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;max-width:80%;margin:.2rem auto"><span>😠 Dislike</span><span>😍 Love</span></div>
+      <button class="btn gold sm" onclick="savePrej(${n})">Save my rating</button></div></div>
+    <div class="card"><h3>✍️ Discussion &amp; writing</h3><p><em>${c.disEN}</em></p><div class="zh"><p><em>${c.disZH}</em></p></div><div id="slot-ch${n}"></div></div>
+  </section>`;
+}
+document.getElementById('chapterContainer').innerHTML=CHAPTERS.map(chapterHTML).join('');
+
+/* ---------- activities ---------- */
+function initActivity(c){
+  const n=c.n,el=document.getElementById('act'+n),a=c.activity;
+  if(a.type==='fill'){
+    el.innerHTML='<div class="dialogue">'+a.lines.map(m=>{const opts=[...m.opts].sort(()=>Math.random()-.5);
+      return`<div class="bubble ${m.side}"><div class="who">${m.who}</div>${m.pre}<select class="fillsel"><option value="">—</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>${m.post}</div>`;
+    }).join('')+'</div><p style="text-align:center"><span class="fillscore" style="font-weight:800;color:var(--sage)"></span></p>';
+    const sels=[...el.querySelectorAll('select')];
+    sels.forEach((s,i)=>s.onchange=()=>{const ok=s.value===a.lines[i].a;s.className=ok?'fillsel ok':'fillsel no';s.dataset.done=ok?'1':'';
+      const d=sels.filter(x=>x.dataset.done==='1').length;el.querySelector('.fillscore').textContent=d+'/'+sels.length+' correct';
+      if(d===sels.length){el.querySelector('.fillscore').textContent='✅ Perfect!';markAct(n);}});
+  }
+  else if(a.type==='clickScene'){
+    el.innerHTML=`<div class="scene ${a.scene==='ball'?'':'garden'}"><div class="chandelier">🕯️</div></div><div class="thought" id="thought${n}">👆 Tap a person to read their thoughts…</div>`;
+    const scene=el.querySelector('.scene');let heard=new Set();
+    a.items.forEach(it=>{const d=document.createElement('div');d.className='token';d.style.background=it.col;d.style.left=it.x+'%';d.style.top=it.y+'%';
+      d.innerHTML=it.n.charAt(0)+`<span class="lbl">${it.n}</span>`;
+      d.onclick=()=>{document.getElementById('thought'+n).innerHTML='<strong>'+it.n+' is thinking:</strong><br>'+it.t;heard.add(it.n);if(heard.size===a.items.length)markAct(n);};
+      scene.appendChild(d);});
+  }
+  else if(a.type==='sequence'){
+    const idx=a.steps.map((s,i)=>i),shuf=[...idx].sort(()=>Math.random()-.5);let chosen=[];
+    el.innerHTML=`<div class="seq-pool" id="pool${n}">${shuf.map(i=>`<div class="seq-item" data-i="${i}"><span class="badge-n">?</span><span>${a.steps[i]}</span></div>`).join('')}</div>
+      <p style="text-align:center"><button class="btn ghost sm" onclick="resetSeq(${n})">↺ Start again</button> <span class="seqmsg" style="font-weight:800;color:var(--sage)"></span></p>`;
+    el._data={a,chosen};
+    el.querySelectorAll('.seq-item').forEach(item=>item.onclick=()=>{
+      if(item.classList.contains('used'))return;
+      const i=parseInt(item.dataset.i);chosen.push(i);item.classList.add('used');
+      item.querySelector('.badge-n').textContent=chosen.length;
+      if(chosen.length===a.steps.length){
+        const correct=chosen.every((v,k)=>v===k);
+        el.querySelectorAll('.seq-item').forEach(it2=>{const pos=chosen.indexOf(parseInt(it2.dataset.i));it2.classList.add(parseInt(it2.dataset.i)===pos?'right':'wrongpos');});
+        el.querySelector('.seqmsg').textContent=correct?'✅ Perfect order!':'Not quite — press "Start again" to retry.';
+        if(correct)markAct(n);
+      }
+    });
+  }
+  else if(a.type==='truth'){
+    el.innerHTML=`<div class="truth-box"><p style="font-style:italic">${a.claim}</p>
+      <p style="font-weight:700;margin:.4rem 0">${a.prompt}</p>
+      <input type="range" min="0" max="100" value="50" id="tm${n}">
+      <div class="truth-track"><span>${a.left}</span><span>${a.right}</span></div>
+      <button class="btn gold sm" style="margin-top:.6rem" onclick="revealTruth(${n})">🔍 Reveal the truth</button>
+      <div class="reveal-box" id="reveal${n}">${a.reveal}</div></div>`;
+  }
+  else if(a.type==='branch'){
+    el.innerHTML=`<p style="font-weight:700">${a.prompt}</p>`+a.options.map((o,i)=>`
+      <button class="branch-opt" data-i="${i}" onclick="chooseBranch(${n},${i})">${o.text}</button>
+      <div class="branch-out" id="bout${n}_${i}">${o.out}${o.best?' <strong>⭐ (This is what Elizabeth does!)</strong>':''}</div>`).join('');
+    el._opts=a.options;
+  }
+  else if(a.type==='match'){
+    el.innerHTML=`<div class="match-cols"><div class="match-col"><h4>${a.leftLabel}</h4><div id="mn${n}"></div></div><div class="match-col"><h4>${a.rightLabel}</h4><div id="mc${n}"></div></div></div>
+      <p style="text-align:center;margin-top:.6rem"><button class="btn ghost sm" onclick="initActivity(CHAPTERS[${n-1}])">↺ Reset</button> <span id="ms${n}" style="font-weight:800;color:var(--sage)"></span></p>`;
+    makeMatch(document.getElementById('mn'+n),document.getElementById('mc'+n),a.pairs,document.getElementById('ms'+n),()=>markAct(n));
+  }
+  else if(a.type==='clickList'){
+    el.innerHTML=`<div class="letter">${a.intro}<br><br>${a.items.map((it,i)=>`<span class="clue" onclick="openClue(${n},${i})">🔓 ${it.phrase}</span>`).join(' … ')}</div>
+      ${a.items.map((it,i)=>`<div class="clue-reveal" id="cr${n}_${i}">💡 ${it.reveal}</div>`).join('')}`;
+    el._items=a.items;el._opened=new Set();
+  }
+  else if(a.type==='comic'){
+    const scenes=['🏡 Longbourn','💃 A ball','🏰 Pemberley','⛪ Church','🌳 Garden','🌧️ Rainy road'];
+    const chars=['👰 Elizabeth','🎩 Darcy','😊 Jane','😍 Bingley','😰 Mrs Bennet','🪖 Wickham'];
+    const sEmoji={'🏡 Longbourn':'🏡','💃 A ball':'💃','🏰 Pemberley':'🏰','⛪ Church':'⛪','🌳 Garden':'🌳','🌧️ Rainy road':'🌧️'};
+    const cEmoji={'👰 Elizabeth':'👰','🎩 Darcy':'🎩','😊 Jane':'😊','😍 Bingley':'😍','😰 Mrs Bennet':'😰','🪖 Wickham':'🪖'};
+    let html='<div class="comic-grid">';
+    for(let p=0;p<4;p++){
+      html+=`<div class="panel"><div class="stage" id="stage${n}_${p}"><span class="speech" id="sp${n}_${p}" style="display:none"></span><span id="sc${n}_${p}">🏡</span><span id="cc${n}_${p}" style="font-size:2.4rem">👰</span></div>
+        <select onchange="comicScene(${n},${p},this.value)">${scenes.map(s=>`<option>${s}</option>`).join('')}</select>
+        <select onchange="comicChar(${n},${p},this.value)">${chars.map(s=>`<option>${s}</option>`).join('')}</select>
+        <input class="cap" placeholder="Write speech… ✍️" oninput="comicCap(${n},${p},this.value)"></div>`;
+    }
+    html+='</div><p style="text-align:center;margin-top:.6rem"><span id="comicmsg" style="font-weight:800;color:var(--sage)"></span></p>';
+    el.innerHTML=html;el._sEmoji=sEmoji;el._cEmoji=cEmoji;el._caps=['','','',''];
+  }
+  // mark done tag if already complete
+  if(state.act[n])document.getElementById('actcard'+n).classList.add('act-done');
+}
+function resetSeq(n){initActivity(CHAPTERS[n-1]);}
+function revealTruth(n){document.getElementById('reveal'+n).classList.add('show');markAct(n);
+  const v=document.getElementById('tm'+n);if(v){state.prej['tm'+n]=v.value;} }
+function chooseBranch(n,i){const el=document.getElementById('act'+n);
+  el.querySelectorAll('.branch-opt').forEach(b=>b.classList.remove('chosen'));
+  el.querySelector('.branch-opt[data-i="'+i+'"]').classList.add('chosen');markAct(n);}
+function openClue(n,i){const el=document.getElementById('act'+n);const r=document.getElementById('cr'+n+'_'+i);r.classList.add('show');
+  document.querySelectorAll('#act'+n+' .clue')[i].classList.add('opened');el._opened.add(i);
+  if(el._opened.size===el._items.length)markAct(n);}
+function comicScene(n,p,v){document.getElementById('sc'+n+'_'+p).textContent=document.getElementById('act'+n)._sEmoji[v];}
+function comicChar(n,p,v){document.getElementById('cc'+n+'_'+p).textContent=document.getElementById('act'+n)._cEmoji[v];}
+function comicCap(n,p,v){const el=document.getElementById('act'+n);el._caps[p]=v.trim();
+  const sp=document.getElementById('sp'+n+'_'+p);if(v.trim()){sp.style.display='';sp.textContent=v;}else sp.style.display='none';
+  if(el._caps.every(x=>x.length>0)){document.getElementById('comicmsg').textContent='🎨 Comic complete — well done, author!';markAct(n);}}
+
+/* ---------- quizzes ---------- */
+function renderQuiz(c){
+  const n=c.n,wrap=document.getElementById('quiz'+n);
+  wrap.innerHTML=c.quiz.map((q,i)=>`<div class="q" data-n="${n}" data-i="${i}"><p class="qtext">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button class="opt" onclick="answer(${n},${i},${j})">${o}</button>`).join('')}<div class="fb">💡 ${q.fb}</div></div>`).join('');
+}
+function answer(n,i,j){
+  const c=CHAPTERS[n-1],qEl=document.querySelector('.q[data-n="'+n+'"][data-i="'+i+'"]');
+  if(qEl.classList.contains('answered'))return;
+  const correct=c.quiz[i].a,opts=qEl.querySelectorAll('.opt');
+  opts[j].classList.add(j===correct?'correct':'incorrect');if(j!==correct)opts[correct].classList.add('correct');
+  qEl.classList.add('answered');
+  state.quiz[n]=state.quiz[n]||{};state.quiz[n][i]=(j===correct);save();
+  const total=c.quiz.length,done=Object.keys(state.quiz[n]).length,right=Object.values(state.quiz[n]).filter(Boolean).length;
+  document.getElementById('quiz'+n+'Prog').style.width=(done/total*100)+'%';
+  if(done===total){toast('📖 Chapter '+n+' quiz: '+right+'/'+total+' correct!');award('ch'+n);}
+}
+
+/* ---------- tracker ---------- */
+function setPrej(ch,v){const el=document.getElementById('pv'+ch);if(el)el.textContent=v;}
+function savePrej(ch){const s=document.getElementById('slider'+ch);state.prej[ch]=parseInt(s.value);save();toast('📊 Rating saved for Chapter '+ch+'!');renderChart();
+  const cnt=Object.keys(state.prej).filter(k=>/^\d+$/.test(k)).length;if(cnt>=6)award('tracker');}
+function renderChart(){let html='';for(let i=1;i<=12;i++){const v=state.prej[i];const h=v!=null?v:0;
+  html+=`<div class="bar" title="Chapter ${i}"><span class="val">${v!=null?v:''}</span><div class="fill" style="height:${h}%"></div><span class="num">${i}</span></div>`;}
+  document.getElementById('prejChart').innerHTML=html;}
+function resetTracker(){if(confirm('Clear all your Darcy ratings?')){for(let i=1;i<=12;i++)delete state.prej[i];save();renderChart();
+  for(let i=1;i<=12;i++){const s=document.getElementById('slider'+i);if(s){s.value=50;setPrej(i,50);}}}}
+
+/* ---------- badges ---------- */
+function renderBadges(){
+  document.getElementById('badgeWrap').innerHTML=BADGES.map(b=>{const e=state.badges.includes(b.id);
+    return`<div class="badge ${e?'earned':''}"><div class="disc">${b.emoji}</div><div class="bname">${b.name}</div><div class="bcond">${b.cond}</div></div>`;}).join('');
+  const nn=state.badges.length,tot=BADGES.length;
+  document.getElementById('badgeProg').style.width=(nn/tot*100)+'%';
+  document.getElementById('badgeCount').textContent=nn+' / '+tot+' badges earned';
+}
+
+/* ---------- embed slots ---------- */
+function renderSlot(id,label){const el=document.getElementById('slot-'+id);if(!el)return;const url=EMBEDS[id];
+  if(url&&url.trim())el.innerHTML=`<iframe src="${url}" style="width:100%;height:420px;border:1px solid var(--gold-light);border-radius:12px" title="${label}"></iframe>`;
+  else el.innerHTML=`<div class="embed-slot"><span class="tag">🔗 TEACHER SLOT — ${label}</span><p style="font-size:.86rem;margin:.3rem 0">A class board / poll appears here once you paste a Padlet or Google Form link into <code>EMBEDS.${id}</code>. See the <strong>Teacher</strong> tab, step 2.</p></div>`;}
+
+/* ---------- answer key ---------- */
+function buildKey(){
+  let h='<p><strong>Character match:</strong> Mrs Bennet→nerves/marriage · Darcy→proud, won\'t dance · Jane→kind eldest, likes Bingley · Lydia→wild, loves officers · Collins→cousin who inherits · Wickham→charming officer w/ Darcy story.</p>';
+  h+='<p><strong>Vocab warm-up:</strong> tease · nerves · estate · ball · proud.</p>';
+  h+=CHAPTERS.map(c=>`<p><strong>Ch${c.n} — ${c.title}:</strong> `+c.quiz.map((q,i)=>`Q${i+1}: ${q.o[q.a]}`).join(' · ')+'</p>').join('');
+  document.getElementById('answerKey').innerHTML=h;
+}
+
+/* ---------- init ---------- */
+buildNav();
+document.getElementById('heroArt').innerHTML=heroArt();
+CHAPTERS.forEach(c=>{renderQuiz(c);initActivity(c);});
+renderChart();renderBadges();buildKey();
+renderSlot('intro','Intro word wall');
+CHAPTERS.forEach(c=>renderSlot('ch'+c.n,'Chapter '+c.n+' discussion'));
+
+/* restore saved quiz + slider states */
+Object.keys(state.quiz).forEach(n=>{const c=CHAPTERS[n-1];if(!c)return;
+  Object.keys(state.quiz[n]).forEach(i=>{const qEl=document.querySelector('.q[data-n="'+n+'"][data-i="'+i+'"]');if(!qEl)return;
+    qEl.classList.add('answered');qEl.querySelectorAll('.opt')[c.quiz[i].a].classList.add('correct');});
+  const pr=document.getElementById('quiz'+n+'Prog');if(pr)pr.style.width=(Object.keys(state.quiz[n]).length/c.quiz.length*100)+'%';});
+for(let i=1;i<=12;i++){if(state.prej[i]!=null){const s=document.getElementById('slider'+i);if(s){s.value=state.prej[i];setPrej(i,state.prej[i]);}}}
+CHAPTERS.forEach(c=>{if(state.act[c.n]){const card=document.getElementById('actcard'+c.n);if(card)card.classList.add('act-done');}});
+
+function updateProgress(){const tot=BADGES.length,done=state.badges.length,pct=Math.round(done/tot*100);
+  const hp=document.getElementById('homeProg');if(hp)hp.style.width=pct+'%';
+  const t=document.getElementById('homeProgTxt');if(t)t.textContent=`You've earned ${done} of ${tot} badges. Keep going! (Saved on this device.)`;}
+updateProgress();
+</script>
+</body>
+</html>
